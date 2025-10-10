@@ -36,13 +36,17 @@
     "webpack-cli": "^5.1.4"
   },
   "dependencies": {
+    "@nestjs/apollo": "^13.2.1",
     "@nestjs/common": "^10.0.2",
     "@nestjs/config": "^4.0.2",
     "@nestjs/core": "^10.0.2",
+    "@nestjs/graphql": "^12.2.2",
     "@nestjs/platform-express": "^10.0.2",
     "@nestjs/typeorm": "^11.0.0",
     "ajv": "^8.17.1",
+    "apollo-server-express": "^3.13.0",
     "axios": "^1.6.0",
+    "graphql": "^16.11.0",
     "pg": "^8.16.3",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.0",

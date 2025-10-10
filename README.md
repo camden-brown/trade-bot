@@ -23,6 +23,18 @@ npm run start:stonkss-api
 
 This will serve the NestJS application on the default port (usually 3000).
 
+### GraphQL Playground
+
+Once the server is running, you can access the GraphQL Playground at:
+- http://localhost:3000/graphql
+
+Available queries and mutations:
+- `users`: Get all users
+- `user(id: Int!)`: Get a user by ID
+- `createUser(firstName: String!, lastName: String!)`: Create a new user
+- `updateUser(id: Int!, firstName: String, lastName: String, isActive: Boolean)`: Update a user
+- `deleteUser(id: Int!)`: Delete a user
+
 Base Nx integrated monorepo. No apps or libs yet.
 
 ## Quick start
