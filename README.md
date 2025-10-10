@@ -2,6 +2,17 @@
 
 ## Getting Started
 
+### Prerequisites
+
+- Node.js (use nvm: `nvm use`)
+- PostgreSQL database
+
+### Database Setup
+
+1. Install PostgreSQL and create a database
+2. Update `.env` file with your database credentials
+3. The app uses TypeORM with PostgreSQL and will auto-create tables with `synchronize: true`
+
 ### Running the NestJS API
 
 To start the `stonkss-api` backend:
