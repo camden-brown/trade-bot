@@ -7,11 +7,37 @@
 - Node.js (use nvm: `nvm use`)
 - PostgreSQL database
 
-### Database Setup
+### Database Configuration
 
-1. Install PostgreSQL and create a database
-2. Update `.env` file with your database credentials
-3. The app uses TypeORM with PostgreSQL and will auto-create tables with `synchronize: true`
+Database settings are centralized in `apps/stonkss-api/src/config/database.config.ts` and shared between:
+- **Runtime app** (`app.module.ts`) - Uses synchronize in development, migrations in production
+- **CLI operations** (`data-source.ts`) - Always uses migrations, never synchronize
+
+Update your `.env` file with actual database credentials.
+
+### Database Migrations
+
+**Prerequisites**: PostgreSQL must be running and accessible with the credentials in `.env`.
+
+Use TypeORM migrations for database schema changes (recommended for production):
+
+```bash
+# Generate a migration from entity changes (like Rails generate)
+npm run migration:generate -- MigrationName
+
+# Create an empty migration file (like Rails generate migration)
+npm run migration:create -- MigrationName
+
+# Run pending migrations (like Rails db:migrate)
+npm run migration:run
+
+# Revert the last migration (like Rails db:rollback)
+npm run migration:revert
+```
+
+Migrations are stored in `apps/stonkss-api/src/migrations/`.
+
+**Note**: Migration generation requires an active database connection to compare current schema with entity definitions.
 
 ### Running the NestJS API
 
@@ -30,10 +56,12 @@ Once the server is running, you can access the GraphQL Playground at:
 
 Available queries and mutations:
 - `users`: Get all users
-- `user(id: Int!)`: Get a user by ID
+- `user(id: String!)`: Get a user by UUID
 - `createUser(firstName: String!, lastName: String!)`: Create a new user
-- `updateUser(id: Int!, firstName: String, lastName: String, isActive: Boolean)`: Update a user
-- `deleteUser(id: Int!)`: Delete a user
+- `updateUser(updateUserInput: UpdateUserInput!)`: Update a user
+- `deleteUser(id: String!)`: Delete a user
+
+**Note**: All IDs are now UUIDs (strings) instead of integers.
 
 Base Nx integrated monorepo. No apps or libs yet.
 

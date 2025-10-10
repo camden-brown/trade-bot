@@ -14,7 +14,7 @@ export class UsersService {
     return this.userRepository.find();
   }
 
-  async findOne(id: number): Promise<User | null> {
+  async findOne(id: string): Promise<User | null> {
     return this.userRepository.findOneBy({ id });
   }
 
@@ -23,12 +23,12 @@ export class UsersService {
     return this.userRepository.save(user);
   }
 
-  async update(id: number, updateData: Partial<User>): Promise<User | null> {
+  async update(id: string, updateData: Partial<User>): Promise<User | null> {
     await this.userRepository.update(id, updateData);
     return this.userRepository.findOneBy({ id });
   }
 
-  async remove(id: number): Promise<boolean> {
+  async remove(id: string): Promise<boolean> {
     const result = await this.userRepository.delete(id);
     return (result.affected ?? 0) > 0;
   }

@@ -1,4 +1,4 @@
-import { Resolver, Query, Mutation, Args, Int } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
 import { UserType } from './user.type';
 import { UsersService } from './users.service';
 import { CreateUserInput } from './dto/create-user.input';
@@ -14,7 +14,7 @@ export class UsersResolver {
   }
 
   @Query(() => UserType, { nullable: true })
-  async user(@Args('id', { type: () => Int }) id: number): Promise<UserType | null> {
+  async user(@Args('id') id: string): Promise<UserType | null> {
     return this.usersService.findOne(id);
   }
 
@@ -32,7 +32,7 @@ export class UsersResolver {
   }
 
   @Mutation(() => Boolean)
-  async deleteUser(@Args('id', { type: () => Int }) id: number): Promise<boolean> {
+  async deleteUser(@Args('id') id: string): Promise<boolean> {
     return this.usersService.remove(id);
   }
 }

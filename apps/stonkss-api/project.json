@@ -21,6 +21,30 @@
           "buildTarget": "stonkss-api:build:production"
         }
       }
+    },
+    "generate-migration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:generate --dataSource=apps/stonkss-api/src/data-source.ts --pretty"
+      }
+    },
+    "create-migration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:create --dataSource=apps/stonkss-api/src/data-source.ts"
+      }
+    },
+    "run-migration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:run --dataSource=apps/stonkss-api/src/data-source.ts"
+      }
+    },
+    "revert-migration": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "npx typeorm migration:revert --dataSource=apps/stonkss-api/src/data-source.ts"
+      }
     }
   }
 }
