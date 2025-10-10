@@ -21,36 +21,14 @@ export class SchwabApiService {
       baseURL: 'https://api.schwabapi.com/v1',
       timeout: 30000,
     });
-
-    this.httpClient.interceptors.request.use(async (config) => {
-      const token = await this.authService.getValidAccessToken();
-      config.headers.Authorization = `Bearer ${token}`;
-      return config;
-    });
-
-    this.httpClient.interceptors.response.use(
-      (response) => response,
-      async (error) => {
-        if (error.response?.status === 401) {
-          this.logger.warn('Token expired, attempting refresh');
-          try {
-            await this.authService.refreshToken();
-            const token = await this.authService.getValidAccessToken();
-            error.config.headers.Authorization = `Bearer ${token}`;
-            return this.httpClient.request(error.config);
-          } catch (refreshError) {
-            this.logger.error('Failed to refresh token', refreshError);
-            throw refreshError;
-          }
-        }
-        return Promise.reject(error);
-      },
-    );
   }
 
-  async getAccounts(): Promise<SchwabAccount[]> {
+  async getAccounts(userId: string): Promise<SchwabAccount[]> {
     try {
-      const response = await this.httpClient.get('/accounts');
+      const token = await this.authService.getValidAccessToken(userId);
+      const response = await this.httpClient.get('/accounts', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return response.data.map((account: SchwabAccountResponse) => ({
         accountNumber: account.accountNumber,
         accountType: account.accountType,
@@ -66,9 +44,12 @@ export class SchwabApiService {
     }
   }
 
-  async getAccount(accountNumber: string): Promise<SchwabAccount> {
+  async getAccount(userId: string, accountNumber: string): Promise<SchwabAccount> {
     try {
-      const response = await this.httpClient.get(`/accounts/${accountNumber}`);
+      const token = await this.authService.getValidAccessToken(userId);
+      const response = await this.httpClient.get(`/accounts/${accountNumber}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const account = response.data;
       return {
         accountNumber: account.accountNumber,
@@ -85,9 +66,12 @@ export class SchwabApiService {
     }
   }
 
-  async getOrders(accountNumber: string): Promise<SchwabOrder[]> {
+  async getOrders(userId: string, accountNumber: string): Promise<SchwabOrder[]> {
     try {
-      const response = await this.httpClient.get(`/accounts/${accountNumber}/orders`);
+      const token = await this.authService.getValidAccessToken(userId);
+      const response = await this.httpClient.get(`/accounts/${accountNumber}/orders`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return response.data.map((order: SchwabOrderResponse) => ({
         id: order.id,
         status: order.status,
@@ -104,10 +88,13 @@ export class SchwabApiService {
     }
   }
 
-  async getQuotes(symbols: string[]): Promise<SchwabQuote[]> {
+  async getQuotes(userId: string, symbols: string[]): Promise<SchwabQuote[]> {
     try {
+      const token = await this.authService.getValidAccessToken(userId);
       const symbolsParam = symbols.join(',');
-      const response = await this.httpClient.get(`/quotes?symbols=${symbolsParam}`);
+      const response = await this.httpClient.get(`/quotes?symbols=${symbolsParam}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       const quotesData = response.data as SchwabQuotesResponse;
       return Object.values(quotesData).map((quote: SchwabQuote) => ({
         symbol: quote.symbol,
@@ -122,9 +109,12 @@ export class SchwabApiService {
     }
   }
 
-  async getQuote(symbol: string): Promise<SchwabQuote> {
+  async getQuote(userId: string, symbol: string): Promise<SchwabQuote> {
     try {
-      const response = await this.httpClient.get(`/quotes/${symbol}`);
+      const token = await this.authService.getValidAccessToken(userId);
+      const response = await this.httpClient.get(`/quotes/${symbol}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return response.data as SchwabQuote;
     } catch (error) {
       this.logger.error(`Failed to get quote for symbol: ${symbol}`, error);
@@ -132,9 +122,16 @@ export class SchwabApiService {
     }
   }
 
-  async placeOrder(accountNumber: string, orderData: SchwabOrderRequest): Promise<SchwabOrder> {
+  async placeOrder(
+    userId: string,
+    accountNumber: string,
+    orderData: SchwabOrderRequest,
+  ): Promise<SchwabOrder> {
     try {
-      const response = await this.httpClient.post(`/accounts/${accountNumber}/orders`, orderData);
+      const token = await this.authService.getValidAccessToken(userId);
+      const response = await this.httpClient.post(`/accounts/${accountNumber}/orders`, orderData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       return response.data as SchwabOrder;
     } catch (error) {
       this.logger.error(`Failed to place order for account ${accountNumber}`, error);

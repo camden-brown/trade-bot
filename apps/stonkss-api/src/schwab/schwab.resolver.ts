@@ -16,29 +16,37 @@ export class SchwabResolver {
   ) {}
 
   @Query(() => [SchwabAccountType])
-  async getAccounts(): Promise<SchwabAccountType[]> {
-    return this.schwabApiService.getAccounts();
+  async getAccounts(@Args('userId') userId: string): Promise<SchwabAccountType[]> {
+    return this.schwabApiService.getAccounts(userId);
   }
 
   @Query(() => [SchwabOrderType])
-  async getOrders(@Args('accountNumber') accountNumber: string): Promise<SchwabOrderType[]> {
-    return this.schwabApiService.getOrders(accountNumber);
+  async getOrders(
+    @Args('userId') userId: string,
+    @Args('accountNumber') accountNumber: string,
+  ): Promise<SchwabOrderType[]> {
+    return this.schwabApiService.getOrders(userId, accountNumber);
   }
 
   @Query(() => SchwabQuoteType)
-  async getQuote(@Args('symbol') symbol: string): Promise<SchwabQuoteType> {
-    return this.schwabApiService.getQuote(symbol);
+  async getQuote(
+    @Args('userId') userId: string,
+    @Args('symbol') symbol: string,
+  ): Promise<SchwabQuoteType> {
+    return this.schwabApiService.getQuote(userId, symbol);
   }
 
   @Query(() => [SchwabQuoteType])
   async getQuotes(
+    @Args('userId') userId: string,
     @Args('symbols', { type: () => [String] }) symbols: string[],
   ): Promise<SchwabQuoteType[]> {
-    return this.schwabApiService.getQuotes(symbols);
+    return this.schwabApiService.getQuotes(userId, symbols);
   }
 
   @Mutation(() => SchwabOrderType)
   async placeOrder(
+    @Args('userId') userId: string,
     @Args('accountNumber') accountNumber: string,
     @Args('symbol') symbol: string,
     @Args('quantity') quantity: number,
@@ -47,11 +55,32 @@ export class SchwabResolver {
     @Args('side') side: 'BUY' | 'SELL',
   ): Promise<SchwabOrderType> {
     const orderData = { symbol, quantity, price, type, side };
-    return this.schwabApiService.placeOrder(accountNumber, orderData);
+    return this.schwabApiService.placeOrder(userId, accountNumber, orderData);
   }
 
   @Query(() => SchwabAuthUrlType)
   async getAuthUrl(): Promise<SchwabAuthUrlType> {
     return this.schwabAuthService.getAuthorizationUrl();
+  }
+
+  @Mutation(() => String)
+  async exchangeCodeForToken(
+    @Args('userId') userId: string,
+    @Args('code') code: string,
+    @Args('codeVerifier') codeVerifier: string,
+  ): Promise<string> {
+    await this.schwabAuthService.exchangeCodeForToken(userId, code, codeVerifier);
+    return 'Token exchanged successfully';
+  }
+
+  @Query(() => Boolean)
+  async isAuthenticated(@Args('userId') userId: string): Promise<boolean> {
+    return this.schwabAuthService.isAuthenticated(userId);
+  }
+
+  @Mutation(() => String)
+  async logout(@Args('userId') userId: string): Promise<string> {
+    await this.schwabAuthService.logout(userId);
+    return 'Logged out successfully';
   }
 }
