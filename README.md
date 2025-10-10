@@ -1,4 +1,16 @@
-# stonkss-ai
+# Stonkss AI
+
+## Getting Started
+
+### Running the NestJS API
+
+To start the `stonkss-api` backend:
+
+```bash
+npm run start:stonkss-api
+```
+
+This will serve the NestJS application on the default port (usually 3000).
 
 Base Nx integrated monorepo. No apps or libs yet.
 
