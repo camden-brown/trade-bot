@@ -6,6 +6,7 @@ import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { UsersModule } from '../users/users.module';
+import { SchwabModule } from '../schwab/schwab.module';
 import { getDatabaseConfig } from '../config/database.config';
 
 @Module({
@@ -20,6 +21,7 @@ import { getDatabaseConfig } from '../config/database.config';
       playground: true,
     }),
     UsersModule,
+    SchwabModule,
   ],
   controllers: [AppController],
   providers: [AppService],

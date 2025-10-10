@@ -63,6 +63,45 @@ Available queries and mutations:
 
 **Note**: All IDs are now UUIDs (strings) instead of integers.
 
+### Charles Schwab Developer API Integration
+
+The application includes integration with the Charles Schwab Developer API for trading and market data.
+
+#### Setup
+
+1. **Register for Schwab Developer API**:
+   - Visit [Schwab Developer Portal](https://developer.schwab.com/)
+   - Create an account and register an application
+   - Note your Client ID and Client Secret
+
+2. **Configure Environment Variables**:
+   - Copy `.env.example` to `.env`
+   - Fill in your Schwab API credentials:
+     ```
+     SCHWAB_CLIENT_ID=your_client_id
+     SCHWAB_CLIENT_SECRET=your_client_secret
+     SCHWAB_REDIRECT_URI=http://localhost:3000/auth/schwab/callback
+     ```
+
+3. **OAuth2 Authentication Flow**:
+   - Start the authentication process by calling `getAuthUrl` query
+   - Visit the returned URL in your browser to authorize the application
+   - Handle the callback at `/auth/schwab/callback` (implementation needed)
+
+#### Available GraphQL Operations
+
+**Queries**:
+- `getAccounts`: Get all trading accounts
+- `getOrders(accountNumber: String!)`: Get orders for a specific account
+- `getQuote(symbol: String!)`: Get quote for a single symbol
+- `getQuotes(symbols: [String!]!)`: Get quotes for multiple symbols
+- `getAuthUrl`: Get OAuth2 authorization URL
+
+**Mutations**:
+- `placeOrder(accountNumber: String!, symbol: String!, quantity: Int!, price: Float!, type: String!, side: String!)`: Place a new order
+
+**Note**: Authentication must be completed before using account/order endpoints.
+
 Base Nx integrated monorepo. No apps or libs yet.
 
 ## Quick start
