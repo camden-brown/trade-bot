@@ -1,0 +1,98 @@
+# Stonkss AI - AI Agent Instructions
+
+## Architecture Overview
+
+**NX Monorepo** with NestJS backend featuring:
+
+- Feature-based modules (`src/users/`, `src/schwab/`)
+- Shared database config between runtime (`getDatabaseConfig()`) and CLI (`getDataSourceConfig()`)
+- GraphQL API with Apollo Server (auto-generated schema at `schema.gql`)
+- TypeORM with PostgreSQL, UUID primary keys, and migration-based schema management
+
+## Key Patterns & Conventions
+
+### Entity Design
+
+- **UUID Primary Keys**: All entities use `@PrimaryGeneratedColumn('uuid')` with `uuid_generate_v4()` in migrations
+- **Definite Assignment**: Use `!` assertion for required properties (e.g., `id!: string;`)
+- **Entity Location**: `src/{feature}/entities/{entity}.entity.ts`
+
+### Module Structure
+
+```
+src/{feature}/
+├── entities/           # TypeORM entities
+├── dto/               # GraphQL input types
+├── {feature}.type.ts  # GraphQL object types
+├── {feature}.service.ts
+├── {feature}.resolver.ts
+└── {feature}.module.ts
+```
+
+### Database Configuration
+
+- **Runtime**: `getDatabaseConfig()` - uses `synchronize` in development, migrations in production
+- **CLI Operations**: `getDataSourceConfig()` - always uses migrations, never synchronize
+- **Shared Base**: Common config in `baseConfig` object with environment variable fallbacks
+
+### GraphQL Integration
+
+- **Resolvers**: Use `@Resolver(() => Type)` with explicit type parameters
+- **Object Types**: Separate `.type.ts` files with `@ObjectType()` and `@Field()` decorators
+- **Input Types**: DTOs in `dto/` folder for mutations
+- **Auto Schema**: Generated at `schema.gql` with playground enabled
+
+### External API Integration
+
+- **Service Pattern**: Dedicated services for external APIs (e.g., `SchwabAuthService`, `SchwabApiService`)
+- **HTTP Client**: Use `@nestjs/axios` with `HttpModule`
+- **Type Safety**: Define interfaces for all API responses, avoid `any` types
+- **Error Handling**: Comprehensive logging with `this.logger.error()`
+
+### Migration Workflow
+
+- **Generation**: `npm run migration:generate -- MigrationName` (requires active DB connection)
+- **Manual Creation**: `npm run migration:create -- MigrationName`
+- **Execution**: `npm run migration:run`
+- **Rollback**: `npm run migration:revert`
+- **Naming**: Timestamp-based with descriptive names (e.g., `1699123456789-CreateUsersTable.ts`)
+
+## Development Workflow
+
+### Build & Run
+
+- **Development**: `npm run start:stonkss-api` (serves on port 3000)
+- **GraphQL Playground**: Available at `http://localhost:3000/graphql`
+- **Linting**: `npm run lint` (strict, zero warnings allowed)
+- **Formatting**: `npm run format` (Prettier)
+
+### Environment Setup
+
+- **Required**: Copy `.env.example` to `.env` with database and API credentials
+- **Database**: PostgreSQL with UUID extension (`uuid_generate_v4()`)
+- **External APIs**: Schwab Developer API credentials for trading features
+
+### File Organization
+
+- **Apps**: `apps/stonkss-api/` (main NestJS application)
+- **Source**: `apps/stonkss-api/src/` with feature-based subdirectories
+- **Config**: `apps/stonkss-api/src/config/` for shared configurations
+- **Migrations**: `apps/stonkss-api/src/migrations/` for database schema changes
+
+## Code Quality Standards
+
+- **TypeScript Strict Mode**: Enabled with no implicit any, strict null checks
+- **ESLint**: Zero warnings policy, extends TypeScript recommended rules
+- **Imports**: Use absolute paths from `src/` (configured in `tsconfig.base.json`)
+- **Error Handling**: Comprehensive try/catch with logging in services
+- **Comments**: Avoid inline code comments; use JSDoc comments only for public APIs and complex logic
+- **Testing**: Jest configured but not yet implemented (follow NX patterns when adding)
+
+## Common Gotchas
+
+- **Database Sync**: Never use `synchronize: true` in production - always use migrations
+- **Entity Imports**: Must be relative paths in `baseConfig.entities` array
+- **Migration Dependencies**: Requires active database connection for generation
+- **GraphQL Types**: Must match entity properties exactly for auto-resolution
+- **Environment Variables**: Always provide fallbacks in config objects</content>
+  <parameter name="filePath">/home/camdenbrown/Workspace/stonkss-ai/.github/copilot-instructions.md

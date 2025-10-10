@@ -147,16 +147,10 @@ export class SchwabAuthService {
     return this.tokens.access_token;
   }
 
-  /**
-   * Check if user is authenticated
-   */
   isAuthenticated(): boolean {
     return this.tokens !== null;
   }
 
-  /**
-   * Clear stored tokens
-   */
   logout(): void {
     this.tokens = null;
     this.logger.log('User logged out');

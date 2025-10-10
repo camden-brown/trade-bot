@@ -22,14 +22,12 @@ export class SchwabApiService {
       timeout: 30000,
     });
 
-    // Add request interceptor to include access token
     this.httpClient.interceptors.request.use(async (config) => {
       const token = await this.authService.getValidAccessToken();
       config.headers.Authorization = `Bearer ${token}`;
       return config;
     });
 
-    // Add response interceptor for error handling
     this.httpClient.interceptors.response.use(
       (response) => response,
       async (error) => {
@@ -37,7 +35,6 @@ export class SchwabApiService {
           this.logger.warn('Token expired, attempting refresh');
           try {
             await this.authService.refreshToken();
-            // Retry the request with new token
             const token = await this.authService.getValidAccessToken();
             error.config.headers.Authorization = `Bearer ${token}`;
             return this.httpClient.request(error.config);
@@ -51,9 +48,6 @@ export class SchwabApiService {
     );
   }
 
-  /**
-   * Get account information
-   */
   async getAccounts(): Promise<SchwabAccount[]> {
     try {
       const response = await this.httpClient.get('/accounts');
@@ -72,9 +66,6 @@ export class SchwabApiService {
     }
   }
 
-  /**
-   * Get account details by account number
-   */
   async getAccount(accountNumber: string): Promise<SchwabAccount> {
     try {
       const response = await this.httpClient.get(`/accounts/${accountNumber}`);
@@ -94,9 +85,6 @@ export class SchwabApiService {
     }
   }
 
-  /**
-   * Get orders for an account
-   */
   async getOrders(accountNumber: string): Promise<SchwabOrder[]> {
     try {
       const response = await this.httpClient.get(`/accounts/${accountNumber}/orders`);
@@ -116,9 +104,6 @@ export class SchwabApiService {
     }
   }
 
-  /**
-   * Get market data for symbols
-   */
   async getQuotes(symbols: string[]): Promise<SchwabQuote[]> {
     try {
       const symbolsParam = symbols.join(',');
@@ -137,9 +122,6 @@ export class SchwabApiService {
     }
   }
 
-  /**
-   * Get market data for a single symbol
-   */
   async getQuote(symbol: string): Promise<SchwabQuote> {
     try {
       const response = await this.httpClient.get(`/quotes/${symbol}`);
@@ -150,9 +132,6 @@ export class SchwabApiService {
     }
   }
 
-  /**
-   * Place an order (simplified example)
-   */
   async placeOrder(accountNumber: string, orderData: SchwabOrderRequest): Promise<SchwabOrder> {
     try {
       const response = await this.httpClient.post(`/accounts/${accountNumber}/orders`, orderData);
