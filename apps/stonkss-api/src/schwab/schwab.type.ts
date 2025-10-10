@@ -1,18 +1,6 @@
 import { ObjectType, Field, Float, Int } from '@nestjs/graphql';
 
 @ObjectType()
-export class SchwabAccountType {
-  @Field()
-  accountNumber!: string;
-
-  @Field()
-  accountType!: string;
-
-  @Field(() => SchwabBalanceType, { nullable: true })
-  balances?: SchwabBalanceType;
-}
-
-@ObjectType()
 export class SchwabBalanceType {
   @Field(() => Float, { nullable: true })
   cash?: number;
@@ -22,6 +10,18 @@ export class SchwabBalanceType {
 
   @Field(() => Float, { nullable: true })
   total?: number;
+}
+
+@ObjectType()
+export class SchwabAccountType {
+  @Field()
+  accountNumber!: string;
+
+  @Field()
+  accountType!: string;
+
+  @Field(() => SchwabBalanceType, { nullable: true })
+  balances?: SchwabBalanceType;
 }
 
 @ObjectType()

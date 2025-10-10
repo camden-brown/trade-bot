@@ -1,0 +1,78 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type UserType {
+  id: ID!
+  firstName: String!
+  lastName: String!
+  isActive: Boolean!
+}
+
+type SchwabBalanceType {
+  cash: Float
+  margin: Float
+  total: Float
+}
+
+type SchwabAccountType {
+  accountNumber: String!
+  accountType: String!
+  balances: SchwabBalanceType
+}
+
+type SchwabOrderType {
+  id: String!
+  status: String!
+  symbol: String!
+  quantity: Int!
+  price: Float!
+  type: String!
+  side: String!
+  createdAt: String!
+}
+
+type SchwabQuoteType {
+  symbol: String!
+  description: String!
+  last: Float!
+  change: Float!
+  volume: Int!
+}
+
+type SchwabAuthUrlType {
+  url: String!
+  codeVerifier: String!
+}
+
+type Query {
+  users: [UserType!]!
+  user(id: String!): UserType
+  getAccounts(userId: String!): [SchwabAccountType!]!
+  getOrders(userId: String!, accountNumber: String!): [SchwabOrderType!]!
+  getQuote(userId: String!, symbol: String!): SchwabQuoteType!
+  getQuotes(userId: String!, symbols: [String!]!): [SchwabQuoteType!]!
+  getAuthUrl: SchwabAuthUrlType!
+  isAuthenticated(userId: String!): Boolean!
+}
+
+type Mutation {
+  createUser(createUserInput: CreateUserInput!): UserType!
+  updateUser(updateUserInput: UpdateUserInput!): UserType
+  deleteUser(id: String!): Boolean!
+  placeOrder(userId: String!, accountNumber: String!, symbol: String!, quantity: Float!, price: Float!, type: String!, side: String!): SchwabOrderType!
+  exchangeCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
+  logout(userId: String!): String!
+}
+
+input CreateUserInput {
+  firstName: String!
+  lastName: String!
+}
+
+input UpdateUserInput {
+  id: ID!
+  firstName: String
+  lastName: String
+  isActive: Boolean
+}

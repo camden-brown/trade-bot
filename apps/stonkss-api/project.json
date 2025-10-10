@@ -25,25 +25,25 @@
     "generate-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx typeorm migration:generate --dataSource=apps/stonkss-api/src/data-source.ts --pretty"
+        "command": "cd apps/stonkss-api && npx tsx ../../node_modules/typeorm/cli.js migration:generate --dataSource src/data-source.ts --pretty"
       }
     },
     "create-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx typeorm migration:create --dataSource=apps/stonkss-api/src/data-source.ts"
+        "command": "cd apps/stonkss-api && npx tsx ../../node_modules/typeorm/cli.js migration:create src/migrations/{args.name}"
       }
     },
     "run-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx typeorm migration:run --dataSource=apps/stonkss-api/src/data-source.ts"
+        "command": "cd apps/stonkss-api && npx tsx ../../node_modules/typeorm/cli.js migration:run --dataSource src/data-source.ts"
       }
     },
     "revert-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "npx typeorm migration:revert --dataSource=apps/stonkss-api/src/data-source.ts"
+        "command": "cd apps/stonkss-api && npx tsx ../../node_modules/typeorm/cli.js migration:revert --dataSource src/data-source.ts"
       }
     }
   }

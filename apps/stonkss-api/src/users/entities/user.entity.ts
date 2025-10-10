@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany } from 'typeorm';
-import { SchwabToken } from '../../schwab/entities/schwab-token.entity';
+import type { SchwabToken } from '../../schwab/entities/schwab-token.entity';
 
 @Entity()
 export class User {
@@ -15,6 +15,6 @@ export class User {
   @Column({ default: true })
   isActive!: boolean;
 
-  @OneToMany(() => SchwabToken, (schwabToken) => schwabToken.user)
+  @OneToMany('SchwabToken', (schwabToken: SchwabToken) => schwabToken.user)
   schwabTokens!: SchwabToken[];
 }
