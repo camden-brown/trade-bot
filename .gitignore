@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+build
+.nx
+.DS_Store
+*.log
+*.tmp
+*.swp
+/.env*

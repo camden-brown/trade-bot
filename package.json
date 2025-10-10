@@ -1,0 +1,19 @@
+{
+  "name": "stonkss-ai",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "nx": "nx",
+    "format": "prettier --write .",
+    "lint": "eslint . --ext .ts,.tsx,.js,.jsx --max-warnings=0 --no-error-on-unmatched-pattern",
+    "graph": "nx graph"
+  },
+  "devDependencies": {
+    "nx": "^19.8.0",
+    "typescript": "^5.5.4",
+    "eslint": "^8.57.0",
+    "prettier": "^3.3.3",
+    "@typescript-eslint/parser": "^7.16.0",
+    "@typescript-eslint/eslint-plugin": "^7.16.0"
+  }
+}
