@@ -1,0 +1,81 @@
+# Stonkss AI Documentation
+
+Welcome to the Stonkss AI documentation! This directory contains comprehensive documentation for the project architecture, features, and development guides.
+
+## 📁 Documentation Structure
+
+### 🏗️ [Architecture](./architecture/)
+System architecture, design patterns, and integration documentation.
+
+- [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
+
+### 🚀 [MVP Documentation](./mvp/)
+Minimum Viable Product specifications and implementation guides.
+
+- [Discord Bot MVP](./mvp/discord-bot-mvp.md) - White-label Discord bot setup guide
+- [Discord MVP Summary](./mvp/discord-mvp-summary.md) - Implementation summary and next steps
+
+### 🗄️ [Database Migrations](./migrations/)
+Database migration guides and best practices.
+
+- [Migration Refactoring](./migrations/migration-refactor.md) - ORM vs Raw SQL approach
+
+## 🎯 Quick Start Guides
+
+### For Developers
+1. Review the [Architecture Overview](./architecture/integration-token-system.md)
+2. Understand the [Database Migration Strategy](./migrations/migration-refactor.md)
+3. Follow the [Discord Bot MVP Guide](./mvp/discord-bot-mvp.md) for feature implementation
+
+### For Product/Business
+1. Read the [Discord MVP Summary](./mvp/discord-mvp-summary.md) for business model overview
+2. Understand the white-label SaaS approach
+3. Review monetization strategies
+
+## 📚 Key Concepts
+
+### White-Label Architecture
+Users provide their own API keys for third-party services (Discord, Finnhub, Schwab), allowing you to monetize the infrastructure without bearing enterprise API costs.
+
+- GraphQL API with Apollo Server
+
+### Integration Token System
+Generic, reusable token management supporting multiple OAuth providers:
+- Schwab (brokerage)
+- Finnhub (market data)
+- Extensible for additional providers
+
+### TypeORM Best Practices
+All database migrations use TypeORM's API instead of raw SQL for:
+- Type safety
+- Database independence
+- Better maintainability
+
+## 🔗 Related Files
+
+- [Main README](../README.md) - Project overview and setup
+- [Copilot Instructions](../.github/copilot-instructions.md) - AI agent development guidelines
+- [GraphQL Schema](../schema.gql) - Auto-generated API schema
+
+## 🤝 Contributing
+
+When adding new documentation:
+1. Place architecture docs in `docs/architecture/`
+2. Place MVP/feature docs in `docs/mvp/`
+3. Place migration docs in `docs/migrations/`
+4. Update this index with links to new documents
+5. Follow the existing markdown formatting style
+
+## 📝 Documentation Standards
+
+- Use clear, descriptive headings
+- Include code examples where applicable
+- Add diagrams for complex architectures (use Mermaid or ASCII)
+- Keep examples up-to-date with the codebase
+- Include testing/validation steps
+- Provide "Next Steps" or "Further Reading" sections
+
+---
+
+**Last Updated**: October 11, 2025  
+**Maintainer**: Stonkss AI Team
