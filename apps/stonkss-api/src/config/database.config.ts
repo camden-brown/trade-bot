@@ -1,5 +1,9 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { DataSourceOptions } from 'typeorm';
+import { User } from '../users/entities/user.entity';
+import { IntegrationToken } from '../integrations/entities/integration-token.entity';
+import { DiscordBot } from '../discord/entities/discord-bot.entity';
+import { UserApiKey } from '../users/entities/user-api-keys.entity';
 
 const baseConfig = {
   type: 'postgres' as const,
@@ -8,7 +12,7 @@ const baseConfig = {
   username: process.env.DATABASE_USERNAME || 'postgres',
   password: process.env.DATABASE_PASSWORD || 'password',
   database: process.env.DATABASE_NAME || 'stonkss_db',
-  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
+  entities: [User, IntegrationToken, DiscordBot, UserApiKey],
   migrations: ['src/migrations/*.ts'],
 };
 

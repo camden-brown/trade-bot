@@ -84,4 +84,22 @@ export class DiscordBotService {
     await this.discordBotRepository.delete({ userId });
     this.logger.log(`Deleted Discord bot credentials for user ${userId}`);
   }
+
+  /**
+   * Find all active Discord bots
+   */
+  async findAllActive(): Promise<DiscordBot[]> {
+    return this.discordBotRepository.find({
+      where: { isActive: true },
+    });
+  }
+
+  /**
+   * Find Discord bot by user ID
+   */
+  async findByUserId(userId: string): Promise<DiscordBot | null> {
+    return this.discordBotRepository.findOne({
+      where: { userId },
+    });
+  }
 }

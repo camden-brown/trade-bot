@@ -45,6 +45,12 @@
       "options": {
         "command": "cd apps/stonkss-api && npx ts-node -P tsconfig.typeorm.json ../../node_modules/typeorm/cli.js migration:revert -d src/data-source.ts"
       }
+    },
+    "seed:discord-bot": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "cd apps/stonkss-api && npx ts-node -P tsconfig.typeorm.json src/scripts/seed-discord-bot.ts"
+      }
     }
   }
 }
