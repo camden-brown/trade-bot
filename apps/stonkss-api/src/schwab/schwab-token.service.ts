@@ -1,81 +1,39 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { SchwabToken } from './entities/schwab-token.entity';
+import { Injectable } from '@nestjs/common';
+import { IntegrationTokenService } from '../integrations/services/integration-token.service';
+import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
 import { SchwabTokens } from './interfaces/schwab.interface';
 
+/**
+ * Schwab-specific token service that delegates to the generic IntegrationTokenService.
+ * This allows for Schwab-specific business logic while reusing common token operations.
+ */
 @Injectable()
 export class SchwabTokenService {
-  private readonly logger = new Logger(SchwabTokenService.name);
+  private readonly PROVIDER = IntegrationProvider.SCHWAB;
 
-  constructor(
-    @InjectRepository(SchwabToken)
-    private tokenRepository: Repository<SchwabToken>,
-  ) {}
+  constructor(private readonly integrationTokenService: IntegrationTokenService) {}
 
   async saveTokens(userId: string, tokens: SchwabTokens): Promise<void> {
-    const tokenEntity = this.tokenRepository.create({
-      userId,
-      accessToken: tokens.access_token,
-      refreshToken: tokens.refresh_token,
-      tokenType: tokens.token_type,
-      expiresIn: tokens.expires_in,
-      expiresAt: tokens.expires_at || Date.now() + tokens.expires_in * 1000,
-      scope: tokens.scope,
-    });
-
-    await this.tokenRepository.save(tokenEntity);
-    this.logger.log(`Saved tokens for user ${userId}`);
+    await this.integrationTokenService.saveTokens(userId, this.PROVIDER, tokens);
   }
 
   async getTokens(userId: string): Promise<SchwabTokens | null> {
-    const tokenEntity = await this.tokenRepository.findOne({
-      where: { userId },
-      order: { createdAt: 'DESC' }, // Get most recent tokens
-    });
-
-    if (!tokenEntity) {
-      return null;
-    }
-
-    return {
-      access_token: tokenEntity.accessToken,
-      refresh_token: tokenEntity.refreshToken,
-      token_type: tokenEntity.tokenType,
-      expires_in: tokenEntity.expiresIn,
-      expires_at: tokenEntity.expiresAt,
-      scope: tokenEntity.scope,
-    };
+    return this.integrationTokenService.getTokens(userId, this.PROVIDER);
   }
 
   async updateTokens(userId: string, tokens: SchwabTokens): Promise<void> {
-    const existingToken = await this.tokenRepository.findOne({
-      where: { userId },
-      order: { createdAt: 'DESC' },
-    });
-
-    if (existingToken) {
-      existingToken.accessToken = tokens.access_token;
-      existingToken.refreshToken = tokens.refresh_token;
-      existingToken.tokenType = tokens.token_type;
-      existingToken.expiresIn = tokens.expires_in;
-      existingToken.expiresAt = tokens.expires_at || Date.now() + tokens.expires_in * 1000;
-      existingToken.scope = tokens.scope;
-
-      await this.tokenRepository.save(existingToken);
-      this.logger.log(`Updated tokens for user ${userId}`);
-    } else {
-      await this.saveTokens(userId, tokens);
-    }
+    await this.integrationTokenService.updateTokens(userId, this.PROVIDER, tokens);
   }
 
   async deleteTokens(userId: string): Promise<void> {
-    await this.tokenRepository.delete({ userId });
-    this.logger.log(`Deleted tokens for user ${userId}`);
+    await this.integrationTokenService.deleteTokens(userId, this.PROVIDER);
   }
 
   async isAuthenticated(userId: string): Promise<boolean> {
-    const tokens = await this.getTokens(userId);
-    return tokens !== null;
+    return this.integrationTokenService.isAuthenticated(userId, this.PROVIDER);
+  }
+
+  async areTokensExpired(userId: string): Promise<boolean> {
+    return this.integrationTokenService.areTokensExpired(userId, this.PROVIDER);
   }
 }

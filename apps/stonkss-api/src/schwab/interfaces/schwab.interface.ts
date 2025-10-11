@@ -1,3 +1,5 @@
+import { IntegrationTokens } from '../../integrations/interfaces/integration-tokens.interface';
+
 export interface SchwabConfig {
   clientId: string;
   clientSecret: string;
@@ -7,13 +9,8 @@ export interface SchwabConfig {
   authorizationUrl: string;
 }
 
-export interface SchwabTokens {
-  access_token: string;
-  refresh_token: string;
-  token_type: string;
-  expires_in: number;
-  scope: string;
-  expires_at?: number;
+export interface SchwabTokens extends IntegrationTokens {
+  // Schwab-specific token fields can be added here if needed
 }
 
 export interface SchwabAccount {

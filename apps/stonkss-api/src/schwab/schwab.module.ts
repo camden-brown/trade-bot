@@ -1,14 +1,13 @@
 import { Module } from '@nestjs/common';
-import { TypeOrmModule } from '@nestjs/typeorm';
 import { HttpModule } from '@nestjs/axios';
 import { SchwabAuthService } from './schwab-auth.service';
 import { SchwabApiService } from './schwab-api.service';
 import { SchwabTokenService } from './schwab-token.service';
 import { SchwabResolver } from './schwab.resolver';
-import { SchwabToken } from './entities/schwab-token.entity';
+import { IntegrationsModule } from '../integrations/integrations.module';
 
 @Module({
-  imports: [HttpModule, TypeOrmModule.forFeature([SchwabToken])],
+  imports: [HttpModule, IntegrationsModule],
   providers: [SchwabAuthService, SchwabApiService, SchwabTokenService, SchwabResolver],
   exports: [SchwabAuthService, SchwabApiService, SchwabTokenService],
 })

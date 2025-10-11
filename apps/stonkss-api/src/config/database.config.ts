@@ -8,7 +8,7 @@ const baseConfig = {
   username: process.env.DATABASE_USERNAME || 'postgres',
   password: process.env.DATABASE_PASSWORD || 'password',
   database: process.env.DATABASE_NAME || 'stonkss_db',
-  entities: ['src/users/entities/*.entity.ts', 'src/schwab/entities/*.entity.ts'],
+  entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   migrations: ['src/migrations/*.ts'],
 };
 

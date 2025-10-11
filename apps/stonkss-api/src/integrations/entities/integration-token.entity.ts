@@ -7,19 +7,22 @@ import {
   ManyToOne,
   JoinColumn,
 } from 'typeorm';
-import type { User } from '../../users/entities/user.entity';
+import { User } from '../../users/entities/user.entity';
 
-@Entity()
-export class SchwabToken {
+@Entity('integration_tokens')
+export class IntegrationToken {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
   @Column({ unique: true })
   userId!: string;
 
-  @ManyToOne('User', { onDelete: 'CASCADE' })
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'userId' })
   user!: User;
+
+  @Column()
+  provider!: string; // 'schwab', 'finnhub', 'alpaca', etc.
 
   @Column()
   accessToken!: string;

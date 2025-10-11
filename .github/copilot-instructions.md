@@ -22,12 +22,26 @@
 ```
 src/{feature}/
 ├── entities/           # TypeORM entities
-├── dto/               # GraphQL input types
-├── {feature}.type.ts  # GraphQL object types
-├── {feature}.service.ts
+├── services/          # Service layer (business logic)
+├── interfaces/        # TypeScript interfaces
+├── enums/            # TypeScript enums (optional)
+├── dto/              # GraphQL input types
+├── {feature}.type.ts # GraphQL object types
 ├── {feature}.resolver.ts
 └── {feature}.module.ts
 ```
+
+### Shared Integrations Module
+
+- **Purpose**: Generic token management for third-party OAuth integrations
+- **Location**: `src/integrations/`
+- **Key Components**:
+  - `IntegrationTokenService` - Reusable CRUD operations for OAuth tokens
+  - `IntegrationProvider` enum - Type-safe provider names (SCHWAB, FINNHUB, etc.)
+  - `IntegrationTokens` interface - Generic token structure
+  - `IntegrationToken` entity - Database model for `integration_tokens` table
+- **Usage**: Integration-specific services (e.g., `SchwabTokenService`) delegate to `IntegrationTokenService`
+- **Pattern**: Service delegation with provider enum for type safety
 
 ### Database Configuration
 
@@ -45,6 +59,10 @@ src/{feature}/
 ### External API Integration
 
 - **Service Pattern**: Dedicated services for external APIs (e.g., `SchwabAuthService`, `SchwabApiService`)
+- **Token Management**: Use `IntegrationTokenService` for OAuth token CRUD operations
+- **Provider Enum**: Always use `IntegrationProvider` enum for type safety (never string literals)
+- **Interface Extension**: Integration-specific token interfaces extend `IntegrationTokens`
+- **Service Delegation**: Integration services delegate token operations to `IntegrationTokenService`
 - **HTTP Client**: Use `@nestjs/axios` with `HttpModule`
 - **Type Safety**: Define interfaces for all API responses, avoid `any` types
 - **Error Handling**: Comprehensive logging with `this.logger.error()`
