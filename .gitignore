@@ -8,3 +8,8 @@ build
 *.tmp
 *.swp
 /.env*
+
+.angular
+
+vite.config.*.timestamp*
+vitest.config.*.timestamp*
