@@ -12,7 +12,11 @@
     "migration:create": "nx run stonkss-api:create-migration",
     "migration:run": "nx run stonkss-api:run-migration",
     "migration:revert": "nx run stonkss-api:revert-migration",
-    "seed:discord-bot": "nx run stonkss-api:seed:discord-bot"
+    "seed:discord-bot": "nx run stonkss-api:seed:discord-bot",
+    "encryption:generate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/generate-encryption-key.ts",
+    "encryption:rotate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/rotate-encryption-key-guide.ts",
+    "encryption:force-reencrypt": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/force-reencrypt.ts",
+    "encryption:test": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/test-encryption.ts"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "~1.19.1",

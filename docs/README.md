@@ -23,6 +23,7 @@ Setup guides, how-tos, and operational documentation.
 - [Discord Authorization](./guides/discord-authorization.md) - User permission system
 - [Discord Seed Script](./guides/discord-seed-script.md) - Database seeding for local development
 - [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS
+- [API Key Encryption](./guides/encryption.md) - Using encrypted columns for sensitive data
 
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.
@@ -87,5 +88,5 @@ When adding new documentation:
 
 ---
 
-**Last Updated**: October 11, 2025  
+**Last Updated**: October 12, 2025  
 **Maintainer**: Stonkss AI Team
