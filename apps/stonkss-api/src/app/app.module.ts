@@ -9,6 +9,7 @@ import { UsersModule } from '../users/users.module';
 import { SchwabModule } from '../schwab/schwab.module';
 import { DiscordModule } from '../discord/discord.module';
 import { getDatabaseConfig } from '../config/database.config';
+import { LLMModule } from '../llm/llm.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { getDatabaseConfig } from '../config/database.config';
     UsersModule,
     SchwabModule,
     DiscordModule,
+    LLMModule,
   ],
   controllers: [AppController],
   providers: [AppService],

@@ -8,6 +8,7 @@ Welcome to the Stonkss AI documentation! This directory contains comprehensive d
 System architecture, design patterns, and integration documentation.
 
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
+- [LLM Integration](./architecture/llm-integration.md) - Multi-provider LLM API key management with encryption
 
 ### 🚀 [MVP Documentation](./mvp/)
 Minimum Viable Product specifications and implementation guides.

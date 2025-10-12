@@ -16,7 +16,9 @@
     "encryption:generate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/generate-encryption-key.ts",
     "encryption:rotate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/rotate-encryption-key-guide.ts",
     "encryption:force-reencrypt": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/force-reencrypt.ts",
-    "encryption:test": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/test-encryption.ts"
+    "encryption:test": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/test-encryption.ts",
+    "manage-api-keys": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/manage-api-keys.ts",
+    "console": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/console.ts"
   },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "~1.19.1",

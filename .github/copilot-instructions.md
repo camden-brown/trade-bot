@@ -124,10 +124,12 @@ src/{feature}/
 
 ### Documentation Standards
 
+- **ALL documentation belongs in `docs/` directory** - Never create README files in code modules
 - Place docs in appropriate `docs/` subdirectory (guides, architecture, mvp, migrations)
 - Update `docs/README.md` index when adding new documentation
 - Focus on "why" and "how to use", not "what changed"
 - Keep user-facing guides separate from technical architecture docs
+- Code should be self-documenting with JSDoc comments for complex logic
 
 ## Common Gotchas
 
