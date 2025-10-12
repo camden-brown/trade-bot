@@ -23,6 +23,7 @@ interface UserInput {
   botToken: string;
   clientId: string;
   botName: string;
+  ownerDiscordId: string;
   finnhubKey: string;
 }
 
@@ -58,17 +59,23 @@ async function collectUserInputs(rl: readline.Interface): Promise<UserInput> {
   const botToken = await promptUser(rl, 'Discord Bot Token: ');
   const clientId = await promptUser(rl, 'Discord Client ID: ');
   const botName = await promptUser(rl, 'Bot Name (default: My Stock Bot): ', 'My Stock Bot');
+
+  console.log('\n📝 To find your Discord User ID:');
+  console.log('   1. Enable Developer Mode in Discord (Settings > Advanced > Developer Mode)');
+  console.log('   2. Right-click your username and select "Copy User ID"\n');
+  const ownerDiscordId = await promptUser(rl, 'Your Discord User ID: ');
+
   const finnhubKey = await promptUser(rl, 'Finnhub API Key: ');
 
-  return { firstName, lastName, botToken, clientId, botName, finnhubKey };
+  return { firstName, lastName, botToken, clientId, botName, ownerDiscordId, finnhubKey };
 }
 
 /**
  * Validate required inputs
  */
 function validateInputs(inputs: UserInput): void {
-  if (!inputs.botToken || !inputs.clientId || !inputs.finnhubKey) {
-    throw new Error('Bot token, client ID, and Finnhub API key are required!');
+  if (!inputs.botToken || !inputs.clientId || !inputs.ownerDiscordId || !inputs.finnhubKey) {
+    throw new Error('Bot token, client ID, owner Discord ID, and Finnhub API key are required!');
   }
 }
 
@@ -106,6 +113,7 @@ async function upsertDiscordBot(
   botToken: string,
   clientId: string,
   botName: string,
+  ownerDiscordId: string,
 ): Promise<DiscordBot> {
   let bot = await botRepo.findOne({ where: { userId } });
 
@@ -113,6 +121,7 @@ async function upsertDiscordBot(
     bot.botToken = botToken;
     bot.clientId = clientId;
     bot.botName = botName;
+    bot.ownerDiscordId = ownerDiscordId;
     bot.isActive = true;
     await botRepo.save(bot);
     console.log(`✅ Updated Discord bot: ${botName}`);
@@ -122,6 +131,7 @@ async function upsertDiscordBot(
       botToken,
       clientId,
       botName,
+      ownerDiscordId,
       isActive: true,
     });
     await botRepo.save(bot);
@@ -219,6 +229,7 @@ async function seedDiscordBot() {
       inputs.botToken,
       inputs.clientId,
       inputs.botName,
+      inputs.ownerDiscordId,
     );
 
     // Upsert Finnhub API key

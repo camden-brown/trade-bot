@@ -15,6 +15,15 @@ Minimum Viable Product specifications and implementation guides.
 - [Discord Bot MVP](./mvp/discord-bot-mvp.md) - White-label Discord bot setup guide
 - [Discord MVP Summary](./mvp/discord-mvp-summary.md) - Implementation summary and next steps
 
+### 📖 [User Guides](./guides/)
+Setup guides, how-tos, and operational documentation.
+
+- [Discord Bot Setup](./guides/discord-bot-setup.md) - Creating and configuring Discord bots
+- [Discord Bot Auto-Start](./guides/discord-bot-auto-start.md) - Bot lifecycle and startup behavior
+- [Discord Authorization](./guides/discord-authorization.md) - User permission system
+- [Discord Seed Script](./guides/discord-seed-script.md) - Database seeding for local development
+- [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS
+
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.
 
@@ -62,9 +71,10 @@ All database migrations use TypeORM's API instead of raw SQL for:
 When adding new documentation:
 1. Place architecture docs in `docs/architecture/`
 2. Place MVP/feature docs in `docs/mvp/`
-3. Place migration docs in `docs/migrations/`
-4. Update this index with links to new documents
-5. Follow the existing markdown formatting style
+3. Place user guides in `docs/guides/`
+4. Place migration docs in `docs/migrations/`
+5. Update this index with links to new documents
+6. Follow the existing markdown formatting style
 
 ## 📝 Documentation Standards
 

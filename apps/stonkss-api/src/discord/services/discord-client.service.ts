@@ -2,6 +2,8 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Message } from 'discord.js';
 import { DiscordBotLifecycleService } from './discord-bot-lifecycle.service';
 import { DiscordCommandService } from './discord-command.service';
+import { DiscordAuthorizationService } from './discord-authorization.service';
+import { DiscordHelpService } from './discord-help.service';
 
 /**
  * Service to handle Discord bot message processing and command routing.
@@ -14,6 +16,8 @@ export class DiscordClientService implements OnModuleInit {
   constructor(
     private readonly lifecycleService: DiscordBotLifecycleService,
     private readonly commandService: DiscordCommandService,
+    private readonly authorizationService: DiscordAuthorizationService,
+    private readonly helpService: DiscordHelpService,
   ) {}
 
   /**
@@ -34,84 +38,133 @@ export class DiscordClientService implements OnModuleInit {
    * @private
    */
   private async handleMessage(message: Message, userId: string): Promise<void> {
-    if (message.author.bot) return;
-    if (!message.content.startsWith('!')) return;
+    if (message.author.bot || !message.content.startsWith('!')) return;
 
-    const args = message.content.slice(1).trim().split(/\s+/);
-    const command = args.shift()?.toLowerCase();
-
+    const { command, args } = this.parseCommand(message.content);
     if (!command) return;
+
+    if (!(await this.authorizationService.checkAuthorization(message, userId, command))) return;
 
     try {
       this.logger.debug(`Processing command: !${command} for user ${userId}`);
-
-      switch (command) {
-        case 'ping':
-          await message.reply('Pong! 🏓');
-          break;
-
-        case 'price': {
-          if (args.length === 0) {
-            await message.reply('❌ Please provide a stock symbol. Example: `!price AAPL`');
-            return;
-          }
-          const symbol = args[0].toUpperCase();
-          const loadingMsg = await message.reply(`⏳ Fetching price for ${symbol}...`);
-
-          try {
-            const priceResult = await this.commandService.handlePriceCommand(userId, symbol);
-            const formattedMessage = this.commandService.formatPriceMessage(priceResult);
-            await loadingMsg.edit(formattedMessage);
-          } catch (priceError) {
-            const errorMsg =
-              priceError instanceof Error ? priceError.message : 'Failed to fetch price';
-            await loadingMsg.edit(`❌ ${errorMsg}`);
-            throw priceError;
-          }
-          break;
-        }
-
-        case 'help':
-          await this.sendHelpMessage(message);
-          break;
-
-        default:
-          await message.reply(
-            `❓ Unknown command: \`!${command}\`. Type \`!help\` for available commands.`,
-          );
-      }
+      await this.routeCommand(command, args, message, userId);
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-      const errorStack = error instanceof Error ? error.stack : undefined;
-      this.logger.error(`Error handling command !${command}: ${errorMessage}`, errorStack);
-      await message.reply(
-        '❌ An error occurred while processing your command. Please try again later.',
-      );
+      await this.handleCommandError(error, command, message);
     }
   }
 
   /**
-   * Send help message with available commands
-   * @param message - The Discord message to reply to
+   * Parse command and arguments from message content
+   * @param content - Message content starting with !
+   * @returns Command name and arguments
    * @private
    */
-  private async sendHelpMessage(message: Message): Promise<void> {
-    const helpText = `
-📚 **Available Commands**
+  private parseCommand(content: string): { command: string | null; args: string[] } {
+    const args = content.slice(1).trim().split(/\s+/);
+    const command = args.shift()?.toLowerCase() || null;
+    return { command, args };
+  }
 
-**Market Data:**
-• \`!price SYMBOL\` - Get current stock price (e.g., \`!price AAPL\`)
+  /**
+   * Route command to appropriate handler
+   * @param command - Command name
+   * @param args - Command arguments
+   * @param message - Discord message
+   * @param userId - Bot owner's user ID
+   * @private
+   */
+  private async routeCommand(
+    command: string,
+    args: string[],
+    message: Message,
+    userId: string,
+  ): Promise<void> {
+    switch (command) {
+      case 'ping':
+        await this.handlePingCommand(message);
+        break;
+      case 'price':
+        await this.handlePriceCommand(args, message, userId);
+        break;
+      case 'authorize': {
+        await this.authorizationService.handleAuthorizeCommand(message, args, userId);
+        break;
+      }
+      case 'revoke': {
+        await this.authorizationService.handleRevokeCommand(message, userId);
+        break;
+      }
+      case 'authorized': {
+        await this.authorizationService.handleAuthorizedCommand(message, userId);
+        break;
+      }
+      case 'help':
+        await this.helpService.handleHelpCommand(message, userId);
+        break;
+      default:
+        await message.reply(
+          `❓ Unknown command: \`!${command}\`. Type \`!help\` for available commands.`,
+        );
+    }
+  }
 
-**Utility:**
-• \`!ping\` - Check if bot is responsive
-• \`!help\` - Show this help message
+  /**
+   * Handle ping command
+   * @param message - Discord message
+   * @private
+   */
+  private async handlePingCommand(message: Message): Promise<void> {
+    await message.reply('Pong! 🏓');
+  }
 
-**Coming Soon:**
-• \`!quote SYMBOL\` - Detailed quote information
-• \`!alert SYMBOL > PRICE\` - Set price alerts
-• \`!balance\` - Check account balance (requires Schwab)
-    `.trim();
+  /**
+   * Handle price command
+   * @param args - Command arguments
+   * @param message - Discord message
+   * @param userId - Bot owner's user ID
+   * @private
+   */
+  private async handlePriceCommand(
+    args: string[],
+    message: Message,
+    userId: string,
+  ): Promise<void> {
+    if (args.length === 0) {
+      await message.reply('❌ Please provide a stock symbol. Example: `!price AAPL`');
+      return;
+    }
 
-    await message.reply(helpText);
+    const symbol = args[0].toUpperCase();
+    const loadingMsg = await message.reply(`⏳ Fetching price for ${symbol}...`);
+
+    try {
+      const priceResult = await this.commandService.handlePriceCommand(userId, symbol);
+      const formattedMessage = this.commandService.formatPriceMessage(priceResult);
+      await loadingMsg.edit(formattedMessage);
+    } catch (priceError) {
+      const errorMsg = priceError instanceof Error ? priceError.message : 'Failed to fetch price';
+      await loadingMsg.edit(`❌ ${errorMsg}`);
+      throw priceError;
+    }
+  }
+
+  /**
+   * Handle command execution errors
+   * @param error - Error object
+   * @param command - Command name
+   * @param message - Discord message
+   * @private
+   */
+  private async handleCommandError(
+    error: unknown,
+    command: string,
+    message: Message,
+  ): Promise<void> {
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    this.logger.error(`Error handling command !${command}: ${errorMessage}`, errorStack);
+    await message.reply(
+      '❌ An error occurred while processing your command. Please try again later.',
+    );
   }
 }

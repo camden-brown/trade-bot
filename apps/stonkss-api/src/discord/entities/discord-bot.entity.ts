@@ -34,6 +34,9 @@ export class DiscordBot {
   @Column({ name: 'bot_name', type: 'varchar', length: 255, nullable: true })
   botName?: string;
 
+  @Column({ name: 'owner_discord_id', type: 'varchar', length: 255 })
+  ownerDiscordId!: string;
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive!: boolean;
 

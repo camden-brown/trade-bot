@@ -106,6 +106,29 @@ src/{feature}/
 - **Comments**: Avoid inline code comments; use JSDoc comments only for public APIs and complex logic
 - **Testing**: Jest configured but not yet implemented (follow NX patterns when adding)
 
+## Documentation Guidelines
+
+### What to Document
+
+- **User Guides**: Setup instructions, how-tos, and operational documentation (`docs/guides/`)
+- **Architecture**: High-level system design, integration patterns, and cross-cutting concerns (`docs/architecture/`)
+- **MVP Specs**: Feature specifications and business requirements (`docs/mvp/`)
+- **Migrations**: Database schema change guides and best practices (`docs/migrations/`)
+
+### What NOT to Document
+
+- **Refactoring**: Internal code reorganization doesn't need documentation unless it significantly changes architecture
+- **Implementation Details**: Code is self-documenting with JSDoc and clear naming
+- **Temporary Notes**: Use Git commit messages for context, not separate docs
+- **Before/After Comparisons**: Git diffs provide this information
+
+### Documentation Standards
+
+- Place docs in appropriate `docs/` subdirectory (guides, architecture, mvp, migrations)
+- Update `docs/README.md` index when adding new documentation
+- Focus on "why" and "how to use", not "what changed"
+- Keep user-facing guides separate from technical architecture docs
+
 ## Common Gotchas
 
 - **Database Sync**: Never use `synchronize: true` in production - always use migrations
