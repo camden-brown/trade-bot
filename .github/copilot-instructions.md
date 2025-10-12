@@ -74,6 +74,10 @@ src/{feature}/
 - **Execution**: `npm run migration:run`
 - **Rollback**: `npm run migration:revert`
 - **Naming**: Timestamp-based with descriptive names (e.g., `1699123456789-CreateUsersTable.ts`)
+- **TypeORM API Preferred**: Always prefer TypeORM's `Table`, `TableColumn`, `TableForeignKey`, `TableIndex` classes over raw SQL queries
+- **No Raw SQL**: Avoid `queryRunner.query()` with raw SQL strings - use TypeORM's programmatic API methods like `createTable()`, `createForeignKey()`, `createIndex()`, etc.
+- **Dynamic Constraint Discovery**: When dropping constraints/indexes in `down()` methods, use `queryRunner.getTable()` to get metadata and find constraints/indexes by characteristics (column names) rather than hard-coded names
+- **Reversible Migrations**: All migrations must have proper `down()` methods that can cleanly rollback changes
 
 ## Development Workflow
 

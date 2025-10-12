@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableIndex } from 'typeorm';
 
-export class CreateTradingTables1760303298966 implements MigrationInterface {
-  name = 'CreateTradingTables1760303298966';
+export class CreateTradingTables1760308819381 implements MigrationInterface {
+  name = 'CreateTradingTables1760308819381';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Create trading_strategies table
@@ -15,11 +15,6 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
             isPrimary: true,
             generationStrategy: 'uuid',
             default: 'uuid_generate_v4()',
-          },
-          {
-            name: 'userId',
-            type: 'uuid',
-            isNullable: false,
           },
           {
             name: 'name',
@@ -164,7 +159,29 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
       true,
     );
 
-    // Create indexes for scanner_symbols
+    // Create user_trading_strategies join table
+    await queryRunner.createTable(
+      new Table({
+        name: 'user_trading_strategies',
+        columns: [
+          {
+            name: 'strategyId',
+            type: 'uuid',
+            isPrimary: true,
+            isNullable: false,
+          },
+          {
+            name: 'userId',
+            type: 'uuid',
+            isPrimary: true,
+            isNullable: false,
+          },
+        ],
+      }),
+      true,
+    );
+
+    // Create indexes on scanner_symbols
     await queryRunner.createIndex(
       'scanner_symbols',
       new TableIndex({
@@ -182,15 +199,32 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
       }),
     );
 
+    // Create indexes on user_trading_strategies
+    await queryRunner.createIndex(
+      'user_trading_strategies',
+      new TableIndex({
+        name: 'IDX_user_trading_strategies_strategyId',
+        columnNames: ['strategyId'],
+      }),
+    );
+
+    await queryRunner.createIndex(
+      'user_trading_strategies',
+      new TableIndex({
+        name: 'IDX_user_trading_strategies_userId',
+        columnNames: ['userId'],
+      }),
+    );
+
     // Create foreign keys
     await queryRunner.createForeignKey(
-      'trading_strategies',
+      'scanner_symbols',
       new TableForeignKey({
-        name: 'FK_trading_strategies_userId',
-        columnNames: ['userId'],
-        referencedTableName: 'user',
+        name: 'FK_scanner_symbols_scannerId',
+        columnNames: ['scannerId'],
+        referencedTableName: 'scanners',
         referencedColumnNames: ['id'],
-        onDelete: 'NO ACTION',
+        onDelete: 'CASCADE',
       }),
     );
 
@@ -217,13 +251,25 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
     );
 
     await queryRunner.createForeignKey(
-      'scanner_symbols',
+      'user_trading_strategies',
       new TableForeignKey({
-        name: 'FK_scanner_symbols_scannerId',
-        columnNames: ['scannerId'],
-        referencedTableName: 'scanners',
+        name: 'FK_user_trading_strategies_strategyId',
+        columnNames: ['strategyId'],
+        referencedTableName: 'trading_strategies',
         referencedColumnNames: ['id'],
         onDelete: 'CASCADE',
+        onUpdate: 'CASCADE',
+      }),
+    );
+
+    await queryRunner.createForeignKey(
+      'user_trading_strategies',
+      new TableForeignKey({
+        name: 'FK_user_trading_strategies_userId',
+        columnNames: ['userId'],
+        referencedTableName: 'user',
+        referencedColumnNames: ['id'],
+        onDelete: 'NO ACTION',
       }),
     );
   }
@@ -232,9 +278,9 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
     // Get table metadata to find actual constraint names
     const scannerSymbolsTable = await queryRunner.getTable('scanner_symbols');
     const scannersTable = await queryRunner.getTable('scanners');
-    const tradingStrategiesTable = await queryRunner.getTable('trading_strategies');
+    const userTradingStrategiesTable = await queryRunner.getTable('user_trading_strategies');
 
-    // Drop foreign keys using actual constraint names from metadata
+    // Drop foreign keys from scanner_symbols
     if (scannerSymbolsTable) {
       const scannerSymbolFk = scannerSymbolsTable.foreignKeys.find(
         (fk) => fk.columnNames.indexOf('scannerId') !== -1,
@@ -244,39 +290,46 @@ export class CreateTradingTables1760303298966 implements MigrationInterface {
       }
     }
 
+    // Drop foreign keys from scanners
     if (scannersTable) {
-      const scannerStrategyFk = scannersTable.foreignKeys.find(
+      const userIdFk = scannersTable.foreignKeys.find(
+        (fk) => fk.columnNames.indexOf('userId') !== -1,
+      );
+      if (userIdFk) {
+        await queryRunner.dropForeignKey('scanners', userIdFk);
+      }
+
+      const strategyIdFk = scannersTable.foreignKeys.find(
         (fk) => fk.columnNames.indexOf('strategyId') !== -1,
       );
-      if (scannerStrategyFk) {
-        await queryRunner.dropForeignKey('scanners', scannerStrategyFk);
-      }
-
-      const scannerUserFk = scannersTable.foreignKeys.find(
-        (fk) => fk.columnNames.indexOf('userId') !== -1,
-      );
-      if (scannerUserFk) {
-        await queryRunner.dropForeignKey('scanners', scannerUserFk);
+      if (strategyIdFk) {
+        await queryRunner.dropForeignKey('scanners', strategyIdFk);
       }
     }
 
-    if (tradingStrategiesTable) {
-      const strategyUserFk = tradingStrategiesTable.foreignKeys.find(
-        (fk) => fk.columnNames.indexOf('userId') !== -1,
-      );
-      if (strategyUserFk) {
-        await queryRunner.dropForeignKey('trading_strategies', strategyUserFk);
+    // Drop foreign keys from user_trading_strategies
+    if (userTradingStrategiesTable) {
+      for (const foreignKey of userTradingStrategiesTable.foreignKeys) {
+        await queryRunner.dropForeignKey('user_trading_strategies', foreignKey);
       }
     }
 
-    // Drop indexes using actual index names from metadata
+    // Drop indexes from user_trading_strategies
+    if (userTradingStrategiesTable) {
+      for (const index of userTradingStrategiesTable.indices) {
+        await queryRunner.dropIndex('user_trading_strategies', index);
+      }
+    }
+
+    // Drop indexes from scanner_symbols
     if (scannerSymbolsTable) {
       for (const index of scannerSymbolsTable.indices) {
         await queryRunner.dropIndex('scanner_symbols', index);
       }
     }
 
-    // Drop tables (in reverse order due to dependencies)
+    // Drop tables in reverse order
+    await queryRunner.dropTable('user_trading_strategies');
     await queryRunner.dropTable('scanner_symbols');
     await queryRunner.dropTable('scanners');
     await queryRunner.dropTable('trading_strategies');
