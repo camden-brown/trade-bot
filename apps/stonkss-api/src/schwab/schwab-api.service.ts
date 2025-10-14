@@ -9,7 +9,21 @@ import {
   SchwabQuotesResponse,
   SchwabQuote,
   SchwabOrderRequest,
+  SchwabPriceHistory,
+  SchwabPriceHistoryParams,
+  SchwabMover,
+  SchwabOptionChain,
 } from './interfaces/schwab.interface';
+import {
+  MarketIndex,
+  MoverDirection,
+  MoverChange,
+  ContractType,
+  OptionRange,
+  OptionStrategy,
+  ExpirationMonth,
+  OptionType,
+} from './enums/schwab.enum';
 
 @Injectable()
 export class SchwabApiService {
@@ -135,6 +149,136 @@ export class SchwabApiService {
       return response.data as SchwabOrder;
     } catch (error) {
       this.logger.error(`Failed to place order for account ${accountNumber}`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get historical price data for a symbol
+   * Used for technical analysis, backtesting, and chart data
+   */
+  async getPriceHistory(
+    userId: string,
+    symbol: string,
+    params?: SchwabPriceHistoryParams,
+  ): Promise<SchwabPriceHistory> {
+    try {
+      const token = await this.authService.getValidAccessToken(userId);
+
+      // Build query parameters
+      const queryParams: Record<string, string> = {};
+      if (params?.periodType) queryParams.periodType = params.periodType;
+      if (params?.period) queryParams.period = params.period.toString();
+      if (params?.frequencyType) queryParams.frequencyType = params.frequencyType;
+      if (params?.frequency) queryParams.frequency = params.frequency.toString();
+      if (params?.startDate) queryParams.startDate = params.startDate.toString();
+      if (params?.endDate) queryParams.endDate = params.endDate.toString();
+      if (params?.needExtendedHoursData !== undefined) {
+        queryParams.needExtendedHoursData = params.needExtendedHoursData.toString();
+      }
+      if (params?.needPreviousClose !== undefined) {
+        queryParams.needPreviousClose = params.needPreviousClose.toString();
+      }
+
+      const response = await this.httpClient.get(`/marketdata/${symbol}/pricehistory`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params: queryParams,
+      });
+
+      this.logger.log(`Retrieved ${response.data.candles?.length || 0} candles for ${symbol}`);
+
+      return response.data as SchwabPriceHistory;
+    } catch (error) {
+      this.logger.error(`Failed to get price history for symbol: ${symbol}`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get market movers (top gainers, losers, most active)
+   */
+  async getMovers(
+    userId: string,
+    index: MarketIndex,
+    direction: MoverDirection = MoverDirection.UP,
+    change: MoverChange = MoverChange.PERCENT,
+  ): Promise<SchwabMover[]> {
+    try {
+      const token = await this.authService.getValidAccessToken(userId);
+
+      const response = await this.httpClient.get(`/marketdata/${index}/movers`, {
+        headers: { Authorization: `Bearer ${token}` },
+        params: { direction, change },
+      });
+
+      this.logger.log(`Retrieved ${response.data.length} movers for ${index}`);
+
+      return response.data as SchwabMover[];
+    } catch (error) {
+      this.logger.error(`Failed to get movers for index: ${index}`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get option chain data for a symbol
+   */
+  async getOptionChain(
+    userId: string,
+    symbol: string,
+    params?: {
+      contractType?: ContractType;
+      strikeCount?: number;
+      includeQuotes?: boolean;
+      strategy?: OptionStrategy;
+      interval?: number;
+      strike?: number;
+      range?: OptionRange;
+      fromDate?: string; // yyyy-MM-dd
+      toDate?: string; // yyyy-MM-dd
+      volatility?: number;
+      underlyingPrice?: number;
+      interestRate?: number;
+      daysToExpiration?: number;
+      expMonth?: ExpirationMonth;
+      optionType?: OptionType;
+    },
+  ): Promise<SchwabOptionChain> {
+    try {
+      const token = await this.authService.getValidAccessToken(userId);
+
+      // Build query parameters
+      const queryParams: Record<string, string> = { symbol };
+      if (params?.contractType) queryParams.contractType = params.contractType;
+      if (params?.strikeCount) queryParams.strikeCount = params.strikeCount.toString();
+      if (params?.includeQuotes !== undefined) {
+        queryParams.includeQuotes = params.includeQuotes.toString();
+      }
+      if (params?.strategy) queryParams.strategy = params.strategy;
+      if (params?.interval) queryParams.interval = params.interval.toString();
+      if (params?.strike) queryParams.strike = params.strike.toString();
+      if (params?.range) queryParams.range = params.range;
+      if (params?.fromDate) queryParams.fromDate = params.fromDate;
+      if (params?.toDate) queryParams.toDate = params.toDate;
+      if (params?.volatility) queryParams.volatility = params.volatility.toString();
+      if (params?.underlyingPrice) queryParams.underlyingPrice = params.underlyingPrice.toString();
+      if (params?.interestRate) queryParams.interestRate = params.interestRate.toString();
+      if (params?.daysToExpiration) {
+        queryParams.daysToExpiration = params.daysToExpiration.toString();
+      }
+      if (params?.expMonth) queryParams.expMonth = params.expMonth;
+      if (params?.optionType) queryParams.optionType = params.optionType;
+
+      const response = await this.httpClient.get('/marketdata/chains', {
+        headers: { Authorization: `Bearer ${token}` },
+        params: queryParams,
+      });
+
+      this.logger.log(`Retrieved option chain for ${symbol}`);
+
+      return response.data as SchwabOptionChain;
+    } catch (error) {
+      this.logger.error(`Failed to get option chain for symbol: ${symbol}`, error);
       throw error;
     }
   }

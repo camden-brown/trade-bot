@@ -1,4 +1,4 @@
-import { Resolver, Query, Mutation, Args } from '@nestjs/graphql';
+import { Resolver, Query, Mutation, Args, Int, Float } from '@nestjs/graphql';
 import { SchwabApiService } from './schwab-api.service';
 import { SchwabAuthService } from './schwab-auth.service';
 import {
@@ -6,7 +6,21 @@ import {
   SchwabOrderType,
   SchwabQuoteType,
   SchwabAuthUrlType,
+  SchwabPriceHistoryType,
+  SchwabMoverType,
+  SchwabOptionChainType,
 } from './schwab.type';
+import {
+  OrderType,
+  OrderSide,
+  PeriodType,
+  FrequencyType,
+  MarketIndex,
+  MoverDirection,
+  MoverChange,
+  ContractType,
+  OptionRange,
+} from './enums/schwab.enum';
 
 @Resolver()
 export class SchwabResolver {
@@ -51,8 +65,8 @@ export class SchwabResolver {
     @Args('symbol') symbol: string,
     @Args('quantity') quantity: number,
     @Args('price') price: number,
-    @Args('type') type: 'MARKET' | 'LIMIT',
-    @Args('side') side: 'BUY' | 'SELL',
+    @Args('type') type: OrderType,
+    @Args('side') side: OrderSide,
   ): Promise<SchwabOrderType> {
     const orderData = { symbol, quantity, price, type, side };
     return this.schwabApiService.placeOrder(userId, accountNumber, orderData);
@@ -82,5 +96,80 @@ export class SchwabResolver {
   async logout(@Args('userId') userId: string): Promise<string> {
     await this.schwabAuthService.logout(userId);
     return 'Logged out successfully';
+  }
+
+  /**
+   * Get historical price data for technical analysis
+   * Example: getPriceHistory(userId: "123", symbol: "AAPL", periodType: "month", period: 1, frequencyType: "daily", frequency: 1)
+   */
+  @Query(() => SchwabPriceHistoryType)
+  async getPriceHistory(
+    @Args('userId') userId: string,
+    @Args('symbol') symbol: string,
+    @Args('periodType', { nullable: true }) periodType?: PeriodType,
+    @Args('period', { type: () => Int, nullable: true }) period?: number,
+    @Args('frequencyType', { nullable: true }) frequencyType?: FrequencyType,
+    @Args('frequency', { type: () => Int, nullable: true }) frequency?: number,
+    @Args('startDate', { type: () => Float, nullable: true }) startDate?: number,
+    @Args('endDate', { type: () => Float, nullable: true }) endDate?: number,
+    @Args('needExtendedHoursData', { nullable: true }) needExtendedHoursData?: boolean,
+    @Args('needPreviousClose', { nullable: true }) needPreviousClose?: boolean,
+  ): Promise<SchwabPriceHistoryType> {
+    return this.schwabApiService.getPriceHistory(userId, symbol, {
+      periodType,
+      period,
+      frequencyType,
+      frequency,
+      startDate,
+      endDate,
+      needExtendedHoursData,
+      needPreviousClose,
+    });
+  }
+
+  /**
+   * Get market movers (top gainers, losers, most active)
+   * Example: getMovers(userId: "123", index: "$SPX", direction: "up", change: "percent")
+   */
+  @Query(() => [SchwabMoverType])
+  async getMovers(
+    @Args('userId') userId: string,
+    @Args('index') index: MarketIndex,
+    @Args('direction', { nullable: true }) direction?: MoverDirection,
+    @Args('change', { nullable: true }) change?: MoverChange,
+  ): Promise<SchwabMoverType[]> {
+    return this.schwabApiService.getMovers(userId, index, direction, change);
+  }
+
+  /**
+   * Get option chain data for a symbol
+   * Example: getOptionChain(userId: "123", symbol: "AAPL", contractType: "CALL", strikeCount: 10)
+   */
+  @Query(() => SchwabOptionChainType)
+  async getOptionChain(
+    @Args('userId') userId: string,
+    @Args('symbol') symbol: string,
+    @Args('contractType', { nullable: true }) contractType?: ContractType,
+    @Args('strikeCount', { type: () => Int, nullable: true }) strikeCount?: number,
+    @Args('includeQuotes', { nullable: true }) includeQuotes?: boolean,
+    @Args('range', { nullable: true }) range?: OptionRange,
+  ): Promise<SchwabOptionChainType> {
+    const optionChain = await this.schwabApiService.getOptionChain(userId, symbol, {
+      contractType,
+      strikeCount,
+      includeQuotes,
+      range,
+    });
+
+    // Convert complex nested maps to JSON strings for GraphQL
+    return {
+      ...optionChain,
+      callExpDateMapJson: optionChain.callExpDateMap
+        ? JSON.stringify(optionChain.callExpDateMap)
+        : undefined,
+      putExpDateMapJson: optionChain.putExpDateMap
+        ? JSON.stringify(optionChain.putExpDateMap)
+        : undefined,
+    };
   }
 }
