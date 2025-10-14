@@ -12,6 +12,7 @@ System architecture, design patterns, and integration documentation.
 - [Discord DM Service](./architecture/discord-dm-service.md) - Dedicated service for DM-only financial commands
 - [Trading Scanner System](./architecture/trading-scanner-system.md) - Real-time market scanning and analysis
 - [Trading Strategy](./architecture/trading-strategy.md) - Algorithmic trading logic and execution
+- [Strategy Entry/Exit Conditions](./architecture/strategy-entry-exit-conditions.md) - Strongly-typed condition system for trading strategies
 
 ### 🚀 [MVP Documentation](./mvp/)
 Minimum Viable Product specifications and implementation guides.

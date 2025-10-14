@@ -1,0 +1,15 @@
+export enum StrategyEntryConditionType {
+  RSI = 'rsi',
+  MACD = 'macd',
+  MOVING_AVERAGE = 'moving_average',
+  VOLUME = 'volume',
+  PRICE_BREAKOUT = 'price_breakout',
+  SUPPORT_LEVEL = 'support_level',
+  RESISTANCE_LEVEL = 'resistance_level',
+  BOLLINGER_BANDS = 'bollinger_bands',
+  STOCHASTIC = 'stochastic',
+  PRICE_RANGE = 'price_range',
+  FUNDAMENTAL_PE = 'fundamental_pe',
+  FUNDAMENTAL_MARKET_CAP = 'fundamental_market_cap',
+  CUSTOM = 'custom',
+}
