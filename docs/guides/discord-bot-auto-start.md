@@ -153,8 +153,8 @@ npm run seed:discord-bot
 ## Discord.js Configuration
 
 ### Intents Required:
-- `GatewayIntentBits.Guilds` - Access to guild information
-- `GatewayIntentBits.GuildMessages` - Receive message events
+- `GatewayIntentBits.Guilds` - Access to server information
+- `GatewayIntentBits.GuildMessages` - Receive message events in servers
 - `GatewayIntentBits.MessageContent` - Read message content
 
 ### Partials:

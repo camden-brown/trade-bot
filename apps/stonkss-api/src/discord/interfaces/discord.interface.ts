@@ -1,7 +1,7 @@
 export interface DiscordConfig {
   botToken: string;
   clientId: string;
-  guildId?: string;
+  serverId?: string;
 }
 
 export interface DiscordBotCredentials {

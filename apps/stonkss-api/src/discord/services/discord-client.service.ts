@@ -4,6 +4,7 @@ import { DiscordBotLifecycleService } from './discord-bot-lifecycle.service';
 import { DiscordCommandService } from './discord-command.service';
 import { DiscordAuthorizationService } from './discord-authorization.service';
 import { DiscordHelpService } from './discord-help.service';
+import { DiscordDMService } from './discord-dm.service';
 
 /**
  * Service to handle Discord bot message processing and command routing.
@@ -18,6 +19,7 @@ export class DiscordClientService implements OnModuleInit {
     private readonly commandService: DiscordCommandService,
     private readonly authorizationService: DiscordAuthorizationService,
     private readonly helpService: DiscordHelpService,
+    private readonly dmService: DiscordDMService,
   ) {}
 
   /**
@@ -102,9 +104,13 @@ export class DiscordClientService implements OnModuleInit {
         await this.helpService.handleHelpCommand(message, userId);
         break;
       default:
-        await message.reply(
-          `❓ Unknown command: \`!${command}\`. Type \`!help\` for available commands.`,
-        );
+        if (this.dmService.isDMOnlyCommand(command)) {
+          await this.dmService.handleSensitiveCommand(command, args, message, userId);
+        } else {
+          await message.reply(
+            `❓ Unknown command: \`!${command}\`. Type \`!help\` for available commands.`,
+          );
+        }
     }
   }
 

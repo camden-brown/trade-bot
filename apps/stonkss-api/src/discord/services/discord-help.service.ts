@@ -18,6 +18,9 @@ export class DiscordHelpService {
     // Check if user is the owner to show admin commands
     const isOwner = await this.authorizationService.isOwner(userId, message.author.id);
 
+    // Check if this is a DM (not in a server) to show financial commands
+    const isDM = !message.guild;
+
     let helpText = `
 📚 **Available Commands**
 
@@ -37,12 +40,29 @@ export class DiscordHelpService {
 • \`!authorized\` - List all authorized users`;
     }
 
+    // Show financial commands only in DMs
+    if (isDM) {
+      helpText += `
+
+**🔒 Financial Commands (DM Only):**
+• \`!balance\` - Check account balances
+• \`!accounts\` - List your Schwab accounts
+• \`!positions\` - View current positions
+
+_Note: These commands only work in direct messages for your security_`;
+    }
+
     helpText += `
 
 **Coming Soon:**
 • \`!quote SYMBOL\` - Detailed quote information
-• \`!alert SYMBOL > PRICE\` - Set price alerts
-• \`!balance\` - Check account balance (requires Schwab)`;
+• \`!alert SYMBOL > PRICE\` - Set price alerts`;
+
+    if (!isDM) {
+      helpText += `
+
+_💡 Tip: DM me directly to access account and financial commands_`;
+    }
 
     await message.reply(helpText.trim());
   }

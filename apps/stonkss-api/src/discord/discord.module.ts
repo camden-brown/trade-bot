@@ -8,6 +8,7 @@ import { DiscordClientService } from './services/discord-client.service';
 import { DiscordBotLifecycleService } from './services/discord-bot-lifecycle.service';
 import { DiscordAuthorizationService } from './services/discord-authorization.service';
 import { DiscordHelpService } from './services/discord-help.service';
+import { DiscordDMService } from './services/discord-dm.service';
 import { FinnhubModule } from '../finnhub/finnhub.module';
 import { UsersModule } from '../users/users.module';
 
@@ -24,6 +25,7 @@ import { UsersModule } from '../users/users.module';
     DiscordBotLifecycleService,
     DiscordAuthorizationService,
     DiscordHelpService,
+    DiscordDMService,
   ],
   exports: [
     DiscordBotService,
@@ -32,6 +34,7 @@ import { UsersModule } from '../users/users.module';
     DiscordBotLifecycleService,
     DiscordAuthorizationService,
     DiscordHelpService,
+    DiscordDMService,
   ],
 })
 export class DiscordModule {}

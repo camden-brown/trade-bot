@@ -9,6 +9,9 @@ System architecture, design patterns, and integration documentation.
 
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
 - [LLM Integration](./architecture/llm-integration.md) - Multi-provider LLM API key management with encryption
+- [Discord DM Service](./architecture/discord-dm-service.md) - Dedicated service for DM-only financial commands
+- [Trading Scanner System](./architecture/trading-scanner-system.md) - Real-time market scanning and analysis
+- [Trading Strategy](./architecture/trading-strategy.md) - Algorithmic trading logic and execution
 
 ### 🚀 [MVP Documentation](./mvp/)
 Minimum Viable Product specifications and implementation guides.
@@ -22,6 +25,7 @@ Setup guides, how-tos, and operational documentation.
 - [Discord Bot Setup](./guides/discord-bot-setup.md) - Creating and configuring Discord bots
 - [Discord Bot Auto-Start](./guides/discord-bot-auto-start.md) - Bot lifecycle and startup behavior
 - [Discord Authorization](./guides/discord-authorization.md) - User permission system
+- [Discord DM-Only Commands](./guides/discord-dm-commands.md) - Private message routing for sensitive data
 - [Discord Seed Script](./guides/discord-seed-script.md) - Database seeding for local development
 - [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS
 - [API Key Encryption](./guides/encryption.md) - Using encrypted columns for sensitive data
@@ -89,5 +93,5 @@ When adding new documentation:
 
 ---
 
-**Last Updated**: October 12, 2025  
+**Last Updated**: October 14, 2025  
 **Maintainer**: Stonkss AI Team
