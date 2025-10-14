@@ -4,9 +4,9 @@ import {
   PrimaryGeneratedColumn,
   CreateDateColumn,
   UpdateDateColumn,
-  ManyToMany,
+  ManyToOne,
   OneToMany,
-  JoinTable,
+  JoinColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { Scanner } from './scanner.entity';
@@ -21,13 +21,12 @@ export class TradingStrategy {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @ManyToMany(() => User, (user: User) => user.tradingStrategies)
-  @JoinTable({
-    name: 'user_trading_strategies',
-    joinColumn: { name: 'strategyId', referencedColumnName: 'id' },
-    inverseJoinColumn: { name: 'userId', referencedColumnName: 'id' },
-  })
-  users!: User[];
+  @Column()
+  ownerId!: string;
+
+  @ManyToOne(() => User, (user: User) => user.ownedStrategies)
+  @JoinColumn({ name: 'ownerId' })
+  owner!: User;
 
   // ==================== Basic Info ====================
 

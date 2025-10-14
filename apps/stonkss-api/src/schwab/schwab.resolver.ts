@@ -65,8 +65,8 @@ export class SchwabResolver {
     @Args('symbol') symbol: string,
     @Args('quantity') quantity: number,
     @Args('price') price: number,
-    @Args('type') type: OrderType,
-    @Args('side') side: OrderSide,
+    @Args('type', { type: () => OrderType }) type: OrderType,
+    @Args('side', { type: () => OrderSide }) side: OrderSide,
   ): Promise<SchwabOrderType> {
     const orderData = { symbol, quantity, price, type, side };
     return this.schwabApiService.placeOrder(userId, accountNumber, orderData);
@@ -106,14 +106,16 @@ export class SchwabResolver {
   async getPriceHistory(
     @Args('userId') userId: string,
     @Args('symbol') symbol: string,
-    @Args('periodType', { nullable: true }) periodType?: PeriodType,
+    @Args('periodType', { type: () => PeriodType, nullable: true }) periodType?: PeriodType,
     @Args('period', { type: () => Int, nullable: true }) period?: number,
-    @Args('frequencyType', { nullable: true }) frequencyType?: FrequencyType,
+    @Args('frequencyType', { type: () => FrequencyType, nullable: true })
+    frequencyType?: FrequencyType,
     @Args('frequency', { type: () => Int, nullable: true }) frequency?: number,
     @Args('startDate', { type: () => Float, nullable: true }) startDate?: number,
     @Args('endDate', { type: () => Float, nullable: true }) endDate?: number,
-    @Args('needExtendedHoursData', { nullable: true }) needExtendedHoursData?: boolean,
-    @Args('needPreviousClose', { nullable: true }) needPreviousClose?: boolean,
+    @Args('needExtendedHoursData', { type: () => Boolean, nullable: true })
+    needExtendedHoursData?: boolean,
+    @Args('needPreviousClose', { type: () => Boolean, nullable: true }) needPreviousClose?: boolean,
   ): Promise<SchwabPriceHistoryType> {
     return this.schwabApiService.getPriceHistory(userId, symbol, {
       periodType,
@@ -134,9 +136,9 @@ export class SchwabResolver {
   @Query(() => [SchwabMoverType])
   async getMovers(
     @Args('userId') userId: string,
-    @Args('index') index: MarketIndex,
-    @Args('direction', { nullable: true }) direction?: MoverDirection,
-    @Args('change', { nullable: true }) change?: MoverChange,
+    @Args('index', { type: () => MarketIndex }) index: MarketIndex,
+    @Args('direction', { type: () => MoverDirection, nullable: true }) direction?: MoverDirection,
+    @Args('change', { type: () => MoverChange, nullable: true }) change?: MoverChange,
   ): Promise<SchwabMoverType[]> {
     return this.schwabApiService.getMovers(userId, index, direction, change);
   }
@@ -149,10 +151,10 @@ export class SchwabResolver {
   async getOptionChain(
     @Args('userId') userId: string,
     @Args('symbol') symbol: string,
-    @Args('contractType', { nullable: true }) contractType?: ContractType,
+    @Args('contractType', { type: () => ContractType, nullable: true }) contractType?: ContractType,
     @Args('strikeCount', { type: () => Int, nullable: true }) strikeCount?: number,
-    @Args('includeQuotes', { nullable: true }) includeQuotes?: boolean,
-    @Args('range', { nullable: true }) range?: OptionRange,
+    @Args('includeQuotes', { type: () => Boolean, nullable: true }) includeQuotes?: boolean,
+    @Args('range', { type: () => OptionRange, nullable: true }) range?: OptionRange,
   ): Promise<SchwabOptionChainType> {
     const optionChain = await this.schwabApiService.getOptionChain(userId, symbol, {
       contractType,

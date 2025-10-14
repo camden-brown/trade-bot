@@ -1,6 +1,7 @@
 import { TypeOrmModuleOptions } from '@nestjs/typeorm';
 import { DataSourceOptions } from 'typeorm';
 import { User } from '../users/entities/user.entity';
+import { Community } from '../users/entities/community.entity';
 import { IntegrationToken } from '../integrations/entities/integration-token.entity';
 import { DiscordBot } from '../discord/entities/discord-bot.entity';
 import { DiscordBotAuthorizedUser } from '../discord/entities/discord-bot-authorized-user.entity';
@@ -18,6 +19,7 @@ const baseConfig = {
   database: process.env.DATABASE_NAME || 'stonkss_db',
   entities: [
     User,
+    Community,
     IntegrationToken,
     DiscordBot,
     DiscordBotAuthorizedUser,

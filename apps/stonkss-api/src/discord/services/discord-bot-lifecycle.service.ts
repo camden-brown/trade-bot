@@ -203,7 +203,7 @@ export class DiscordBotLifecycleService {
     onReady?: (client: Client) => void,
     onMessage?: (message: Message, userId: string) => Promise<void>,
   ): void {
-    client.on('ready', () => {
+    client.on('clientReady', () => {
       this.logger.log(`🤖 ${botName} is now online and ready!`);
       if (onReady) {
         onReady(client);

@@ -45,6 +45,97 @@ type SchwabAuthUrlType {
   codeVerifier: String!
 }
 
+type SchwabCandleType {
+  open: Float!
+  high: Float!
+  low: Float!
+  close: Float!
+  volume: Int!
+  datetime: Float!
+}
+
+type SchwabPriceHistoryType {
+  candles: [SchwabCandleType!]!
+  symbol: String!
+  empty: Boolean!
+}
+
+type SchwabMoverType {
+  symbol: String!
+  description: String!
+  last: Float!
+  change: Float!
+  percentChange: Float!
+  totalVolume: Int!
+}
+
+type SchwabOptionUnderlyingType {
+  symbol: String!
+  last: Float!
+  change: Float!
+}
+
+type SchwabOptionChainType {
+  symbol: String!
+  status: String!
+  underlying: SchwabOptionUnderlyingType!
+  strategy: String!
+  underlyingPrice: Float!
+  volatility: Float!
+  daysToExpiration: Int!
+  callExpDateMapJson: String
+  putExpDateMapJson: String
+}
+
+type ScannerExecutionResultType {
+  scannerId: String!
+  scannerName: String!
+  success: Boolean!
+  symbolsAnalyzed: Int!
+  duration: Float!
+  error: String
+}
+
+type ScannerSummaryType {
+  successful: Int!
+  failed: Int!
+  totalDuration: Float!
+}
+
+type OrchestrationResultType {
+  executionTime: DateTime!
+  totalScanners: Int!
+  scannersExecuted: Int!
+  results: [ScannerExecutionResultType!]!
+  summary: ScannerSummaryType!
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type ScannerSchedulePreviewType {
+  scannerId: String!
+  scannerName: String!
+  cronExpression: String!
+  strategyName: String
+  nextRuns: [DateTime!]
+  error: String
+}
+
+type ExecuteScannerResponseType {
+  success: Boolean!
+  message: String!
+  result: OrchestrationResultType!
+}
+
+type GetScheduleResponseType {
+  success: Boolean!
+  nextHours: Int!
+  scanners: [ScannerSchedulePreviewType!]!
+}
+
 type Query {
   users: [UserType!]!
   user(id: String!): UserType
@@ -54,15 +145,84 @@ type Query {
   getQuotes(userId: String!, symbols: [String!]!): [SchwabQuoteType!]!
   getAuthUrl: SchwabAuthUrlType!
   isAuthenticated(userId: String!): Boolean!
+  getPriceHistory(userId: String!, symbol: String!, periodType: PeriodType, period: Int, frequencyType: FrequencyType, frequency: Int, startDate: Float, endDate: Float, needExtendedHoursData: Boolean, needPreviousClose: Boolean): SchwabPriceHistoryType!
+  getMovers(userId: String!, index: MarketIndex!, direction: MoverDirection, change: MoverChange): [SchwabMoverType!]!
+  getOptionChain(userId: String!, symbol: String!, contractType: ContractType, strikeCount: Int, includeQuotes: Boolean, range: OptionRange): SchwabOptionChainType!
+
+  """Get preview of upcoming scanner executions for the next N hours"""
+  scannerSchedule(hours: Int = 24): GetScheduleResponseType!
+}
+
+"""Period type for price history"""
+enum PeriodType {
+  DAY
+  MONTH
+  YEAR
+  YTD
+}
+
+"""Frequency type for price history candles"""
+enum FrequencyType {
+  MINUTE
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+"""Market index for movers"""
+enum MarketIndex {
+  DOW_JONES
+  NASDAQ
+  SP500
+}
+
+"""Direction for market movers (up or down)"""
+enum MoverDirection {
+  UP
+  DOWN
+}
+
+"""Change type for market movers (value or percent)"""
+enum MoverChange {
+  VALUE
+  PERCENT
+}
+
+"""Option contract type"""
+enum ContractType {
+  CALL
+  PUT
+  ALL
+}
+
+"""Option range filter"""
+enum OptionRange {
+  ITM
+  NTM
+  OTM
+  SAK
+  SBK
+  SNK
+  ALL
 }
 
 type Mutation {
   createUser(createUserInput: CreateUserInput!): UserType!
   updateUser(updateUserInput: UpdateUserInput!): UserType
   deleteUser(id: String!): Boolean!
-  placeOrder(userId: String!, accountNumber: String!, symbol: String!, quantity: Float!, price: Float!, type: String!, side: String!): SchwabOrderType!
+  placeOrder(userId: String!, accountNumber: String!, symbol: String!, quantity: Float!, price: Float!, type: OrderType!, side: OrderSide!): SchwabOrderType!
   exchangeCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
   logout(userId: String!): String!
+
+  """
+  Manually trigger scanner execution for all scheduled scanners at current time
+  """
+  executeScanners(input: ExecuteScannerInput): ExecuteScannerResponseType!
+
+  """
+  Test scanner execution at a specific time to see which scanners would run
+  """
+  executeScannersAt(time: String!): ExecuteScannerResponseType!
 }
 
 input CreateUserInput {
@@ -75,4 +235,21 @@ input UpdateUserInput {
   firstName: String
   lastName: String
   isActive: Boolean
+}
+
+"""Order type for placing trades"""
+enum OrderType {
+  MARKET
+  LIMIT
+}
+
+"""Order side (buy or sell)"""
+enum OrderSide {
+  BUY
+  SELL
+}
+
+input ExecuteScannerInput {
+  """Optional ISO 8601 timestamp to test execution at a specific time"""
+  targetTime: String
 }

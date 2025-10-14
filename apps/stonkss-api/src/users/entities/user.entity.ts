@@ -1,8 +1,9 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany, ManyToMany } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { IntegrationToken } from '../../integrations/entities/integration-token.entity';
 import { UserApiKey } from './user-api-keys.entity';
 import { TradingStrategy } from '../../trading/entities/trading-strategy.entity';
 import { Scanner } from '../../trading/entities/scanner.entity';
+import { Community } from './community.entity';
 
 @Entity()
 export class User {
@@ -24,9 +25,19 @@ export class User {
   @OneToMany(() => UserApiKey, (apiKey: UserApiKey) => apiKey.user)
   userApiKeys!: UserApiKey[];
 
-  @ManyToMany(() => TradingStrategy, (strategy: TradingStrategy) => strategy.users)
-  tradingStrategies!: TradingStrategy[];
+  @OneToMany(() => TradingStrategy, (strategy: TradingStrategy) => strategy.owner)
+  ownedStrategies!: TradingStrategy[];
 
   @OneToMany(() => Scanner, (scanner: Scanner) => scanner.user)
   scanners!: Scanner[];
+
+  @Column({ nullable: true })
+  communityId?: string;
+
+  @ManyToOne(() => Community, (community: Community) => community.members, { nullable: true })
+  @JoinColumn({ name: 'communityId' })
+  community?: Community;
+
+  @OneToMany(() => Community, (community: Community) => community.owner)
+  ownedCommunities!: Community[];
 }

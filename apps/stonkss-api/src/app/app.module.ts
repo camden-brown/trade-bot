@@ -10,6 +10,7 @@ import { SchwabModule } from '../schwab/schwab.module';
 import { DiscordModule } from '../discord/discord.module';
 import { getDatabaseConfig } from '../config/database.config';
 import { LLMModule } from '../llm/llm.module';
+import { ScannerModule } from '../scanner/scanner.module';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { LLMModule } from '../llm/llm.module';
     SchwabModule,
     DiscordModule,
     LLMModule,
+    ScannerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
