@@ -7,6 +7,7 @@ Welcome to the Stonkss AI documentation! This directory contains comprehensive d
 ### 🏗️ [Architecture](./architecture/)
 System architecture, design patterns, and integration documentation.
 
+- [Broker Abstraction Layer](./architecture/broker-abstraction.md) - Unified interface for multiple broker providers (Schwab, Kraken, etc.)
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
 - [LLM Integration](./architecture/llm-integration.md) - Multi-provider LLM API key management with encryption
 - [Discord DM Service](./architecture/discord-dm-service.md) - Dedicated service for DM-only financial commands
@@ -33,6 +34,7 @@ Setup guides, how-tos, and operational documentation.
 - [API Key Encryption](./guides/encryption.md) - Using encrypted columns for sensitive data
 - [Claude API Key Setup](./guides/claude-api-key-setup.md) - Setting up Anthropic Claude API keys
 - [LLM GraphQL API](./guides/llm-graphql-api.md) - Managing LLM API keys via GraphQL
+- [Broker API Examples](./guides/broker-api-examples.md) - GraphQL queries for unified broker operations
 
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.

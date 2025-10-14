@@ -12,6 +12,7 @@ import { getDatabaseConfig } from '../config/database.config';
 import { LLMModule } from '../llm/llm.module';
 import { ScannerModule } from '../scanner/scanner.module';
 import { StrategyModule } from '../strategy/strategy.module';
+import { BrokerModule } from '../broker/broker.module';
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { StrategyModule } from '../strategy/strategy.module';
     LLMModule,
     ScannerModule,
     StrategyModule,
+    BrokerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
