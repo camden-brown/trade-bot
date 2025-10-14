@@ -12,12 +12,14 @@ import { DiscordHelpService } from './services/discord-help.service';
 import { DiscordDMService } from './services/discord-dm.service';
 import { FinnhubModule } from '../finnhub/finnhub.module';
 import { UsersModule } from '../users/users.module';
+import { BrokerModule } from '../broker/broker.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([DiscordBot, DiscordBotAuthorizedUser]),
     FinnhubModule,
     UsersModule,
+    BrokerModule,
   ],
   providers: [
     DiscordBotService,
