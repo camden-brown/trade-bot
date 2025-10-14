@@ -9,7 +9,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
-import { TradingStrategy } from './trading-strategy.entity';
+import { TradingStrategy } from '../../strategy/entities/trading-strategy.entity';
 import { ScannerSymbol } from './scanner-symbol.entity';
 
 /**

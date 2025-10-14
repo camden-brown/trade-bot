@@ -312,16 +312,139 @@ const highProfitStrategies = await strategyRepo
 - [x] Create entity files for conditions
 - [x] Update TradingStrategy entity with relations
 - [x] Create TypeScript interfaces for parameters
-- [ ] Create service methods for condition evaluation
+- [x] Create service methods for condition evaluation
 - [ ] Implement scanner logic to use conditions
 - [ ] Add GraphQL types and resolvers
 - [ ] Create validation for condition parameters
 - [ ] Add seed data / example strategies
 
+## Services
+
+### StrategyConditionEvaluationService
+
+Low-level service that evaluates individual conditions against market data.
+
+**Key Methods:**
+
+- `evaluateEntryCondition(condition, marketData)` - Evaluates a single entry condition
+- `evaluateExitCondition(condition, positionData, marketData)` - Evaluates a single exit condition
+
+**Supported Entry Conditions:**
+
+- RSI (Relative Strength Index)
+- MACD (Moving Average Convergence Divergence)
+- Moving Average crossovers
+- Volume thresholds
+- Price breakouts
+- Price ranges
+
+**Supported Exit Conditions:**
+
+- Profit targets
+- Trailing stops
+- Time-based exits
+- RSI thresholds
+
+**Return Value:**
+
+```typescript
+interface ConditionEvaluationResult {
+  passed: boolean;
+  reason: string;
+  confidence?: number; // 0-100 score
+}
+```
+
+### StrategyEvaluationService
+
+High-level service that orchestrates evaluation of entire strategies.
+
+**Key Methods:**
+
+- `evaluateEntry(strategyId, marketData)` - Evaluates all entry conditions for a strategy
+- `evaluateExit(strategyId, positionData, marketData)` - Evaluates all exit conditions
+- `findEntryOpportunities(marketData)` - Evaluates all active strategies for entry signals
+- `evaluateMultipleStrategiesForEntry(strategyIds, marketData)` - Batch evaluation
+
+**Entry Logic:**
+
+- **Required conditions**: ALL must pass
+- **Optional conditions**: At least ONE must pass (if any exist)
+- Both requirements must be met for `shouldEnter = true`
+
+**Exit Logic:**
+
+- Exit conditions are evaluated by priority
+- **Any** passing exit condition triggers an exit
+- Multiple conditions can trigger simultaneously
+
+**Return Value:**
+
+```typescript
+interface StrategyEntryEvaluationResult {
+  shouldEnter: boolean;
+  strategy: TradingStrategy;
+  requiredConditions: {
+    total: number;
+    passed: number;
+    failed: number;
+    results: Array<{ conditionId, conditionType, result }>;
+  };
+  optionalConditions: {
+    total: number;
+    passed: number;
+    failed: number;
+    results: Array<{ conditionId, conditionType, result }>;
+  };
+  overallConfidence: number;
+  failureReasons: string[];
+}
+```
+
+## Usage Example
+
+```typescript
+// Inject services
+constructor(
+  private readonly strategyEvaluation: StrategyEvaluationService,
+) {}
+
+// Evaluate for entry
+const marketData: MarketData = {
+  symbol: 'AAPL',
+  currentPrice: 150.25,
+  volume: 50000000,
+  rsi: 35,
+  macd: {
+    value: 1.5,
+    signal: 0.8,
+    histogram: 0.7,
+  },
+  movingAverages: {
+    50: 148.00,
+    200: 145.00,
+  },
+  timestamp: new Date(),
+};
+
+const result = await this.strategyEvaluation.evaluateEntry(
+  strategyId,
+  marketData,
+);
+
+if (result.shouldEnter) {
+  console.log(`✅ Entry signal! Confidence: ${result.overallConfidence}%`);
+  console.log(`Reasons: ${result.requiredConditions.results
+    .filter(r => r.result.passed)
+    .map(r => r.result.reason)
+    .join(', ')}`);
+}
+```
+
 ## Next Steps
 
 1. **Run the migration**: `npm run migration:run`
-2. **Create evaluation service**: Implement logic to evaluate each condition type
+2. ~~**Create evaluation service**: Implement logic to evaluate each condition type~~ ✅
 3. **Update scanner**: Modify `ScannerOrchestratorService.analyzeSymbol()` to use conditions
 4. **Add GraphQL API**: Expose CRUD operations for conditions
 5. **Build validation**: Ensure parameters match expected types
@@ -332,4 +455,6 @@ const highProfitStrategies = await strategyRepo
 - **Enums**: `src/trading/enums/`
 - **Entities**: `src/trading/entities/strategy-{entry|exit}-condition.entity.ts`
 - **Interfaces**: `src/trading/interfaces/condition-parameters.interface.ts`
+- **Services**: `src/trading/services/strategy-{condition-evaluation|evaluation}.service.ts`
+- **Module**: `src/trading/trading.module.ts`
 - **Updated**: `src/trading/entities/trading-strategy.entity.ts`

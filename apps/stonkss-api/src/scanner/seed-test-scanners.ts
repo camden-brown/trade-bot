@@ -1,9 +1,9 @@
 import { DataSource } from 'typeorm';
 import { getDataSourceConfig } from '../config/database.config';
 import { User } from '../users/entities/user.entity';
-import { TradingStrategy } from '../trading/entities/trading-strategy.entity';
-import { Scanner } from '../trading/entities/scanner.entity';
-import { ScannerSymbol } from '../trading/entities/scanner-symbol.entity';
+import { TradingStrategy } from '../strategy/entities/trading-strategy.entity';
+import { Scanner } from './entities/scanner.entity';
+import { ScannerSymbol } from './entities/scanner-symbol.entity';
 
 /**
  * Seed script to create test scanners for local development

@@ -6,11 +6,11 @@ import { IntegrationToken } from '../integrations/entities/integration-token.ent
 import { DiscordBot } from '../discord/entities/discord-bot.entity';
 import { DiscordBotAuthorizedUser } from '../discord/entities/discord-bot-authorized-user.entity';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { TradingStrategy } from '../trading/entities/trading-strategy.entity';
-import { Scanner } from '../trading/entities/scanner.entity';
-import { ScannerSymbol } from '../trading/entities/scanner-symbol.entity';
-import { StrategyEntryCondition } from '../trading/entities/strategy-entry-condition.entity';
-import { StrategyExitCondition } from '../trading/entities/strategy-exit-condition.entity';
+import { TradingStrategy } from '../strategy/entities/trading-strategy.entity';
+import { Scanner } from '../scanner/entities/scanner.entity';
+import { ScannerSymbol } from '../scanner/entities/scanner-symbol.entity';
+import { StrategyEntryCondition } from '../strategy/entities/strategy-entry-condition.entity';
+import { StrategyExitCondition } from '../strategy/entities/strategy-exit-condition.entity';
 
 const baseConfig = {
   type: 'postgres' as const,

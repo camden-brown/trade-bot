@@ -2,8 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as cronParser from 'cron-parser';
-import { Scanner } from '../trading/entities/scanner.entity';
-import { ScannerSymbol } from '../trading/entities/scanner-symbol.entity';
+import { Scanner, ScannerSymbol } from './entities';
 
 export interface ScannerExecutionResult {
   scannerId: string;

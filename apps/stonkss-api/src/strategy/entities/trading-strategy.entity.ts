@@ -9,7 +9,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from '../../users/entities/user.entity';
-import { Scanner } from './scanner.entity';
+import { Scanner } from '../../scanner/entities/scanner.entity';
 import { StrategyEntryCondition } from './strategy-entry-condition.entity';
 import { StrategyExitCondition } from './strategy-exit-condition.entity';
 

@@ -11,6 +11,7 @@ import { DiscordModule } from '../discord/discord.module';
 import { getDatabaseConfig } from '../config/database.config';
 import { LLMModule } from '../llm/llm.module';
 import { ScannerModule } from '../scanner/scanner.module';
+import { StrategyModule } from '../strategy/strategy.module';
 
 @Module({
   imports: [
@@ -28,6 +29,7 @@ import { ScannerModule } from '../scanner/scanner.module';
     DiscordModule,
     LLMModule,
     ScannerModule,
+    StrategyModule,
   ],
   controllers: [AppController],
   providers: [AppService],
