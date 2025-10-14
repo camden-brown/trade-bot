@@ -1,9 +1,9 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
 import { IntegrationToken } from '../../integrations/entities/integration-token.entity';
 import { UserApiKey } from './user-api-keys.entity';
-import { TradingStrategy } from '../../trading/entities/trading-strategy.entity';
-import { Scanner } from '../../trading/entities/scanner.entity';
 import { Community } from './community.entity';
+import { TradingStrategy } from '../../strategy/entities';
+import { Scanner } from '../../scanner/entities';
 
 @Entity()
 export class User {

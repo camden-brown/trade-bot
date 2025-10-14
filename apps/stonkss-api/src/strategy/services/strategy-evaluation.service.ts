@@ -2,62 +2,29 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { TradingStrategy } from '../entities/trading-strategy.entity';
+import { StrategyEntryCondition } from '../entities/strategy-entry-condition.entity';
+import { StrategyExitCondition } from '../entities/strategy-exit-condition.entity';
 import { StrategyConditionEvaluationService } from './strategy-condition-evaluation.service';
-import type {
+import { ConditionResultAggregator } from './condition-result-aggregator.service';
+import { ConditionFilter } from './condition-filter.service';
+import { EntryLogicEvaluator } from './entry-logic-evaluator.service';
+import { EvaluationResultFactory } from './evaluation-result-factory.service';
+import {
   MarketData,
   PositionData,
-  ConditionEvaluationResult,
-} from './strategy-condition-evaluation.service';
+  StrategyEntryEvaluationResult,
+  StrategyExitEvaluationResult,
+  ConditionResult,
+  ExitConditionResult,
+} from '../interfaces';
 
-/**
- * Result of evaluating all entry conditions for a strategy
- */
-export interface StrategyEntryEvaluationResult {
-  shouldEnter: boolean;
-  strategy: TradingStrategy;
-  requiredConditions: {
-    total: number;
-    passed: number;
-    failed: number;
-    results: Array<{
-      conditionId: string;
-      conditionType: string;
-      result: ConditionEvaluationResult;
-    }>;
-  };
-  optionalConditions: {
-    total: number;
-    passed: number;
-    failed: number;
-    results: Array<{
-      conditionId: string;
-      conditionType: string;
-      result: ConditionEvaluationResult;
-    }>;
-  };
-  overallConfidence: number;
-  failureReasons: string[];
-}
-
-/**
- * Result of evaluating all exit conditions for a strategy
- */
-export interface StrategyExitEvaluationResult {
-  shouldExit: boolean;
-  strategy: TradingStrategy;
-  triggeredConditions: Array<{
-    conditionId: string;
-    conditionType: string;
-    priority: number;
-    result: ConditionEvaluationResult;
-  }>;
-  positionSizeToExit?: number;
-  overallConfidence: number;
-  exitReasons: string[];
-}
+export type { StrategyEntryEvaluationResult, StrategyExitEvaluationResult };
 
 /**
  * Service for evaluating entire trading strategies
+ *
+ * Orchestrates the evaluation of entry and exit conditions for trading strategies,
+ * delegating specific concerns to focused helper services.
  */
 @Injectable()
 export class StrategyEvaluationService {
@@ -66,7 +33,11 @@ export class StrategyEvaluationService {
   constructor(
     @InjectRepository(TradingStrategy)
     private readonly strategyRepo: Repository<TradingStrategy>,
-    private readonly conditionEvaluationService: StrategyConditionEvaluationService,
+    private readonly conditionEvaluation: StrategyConditionEvaluationService,
+    private readonly resultAggregator: ConditionResultAggregator,
+    private readonly conditionFilter: ConditionFilter,
+    private readonly entryLogic: EntryLogicEvaluator,
+    private readonly resultFactory: EvaluationResultFactory,
   ) {}
 
   /**
@@ -76,6 +47,43 @@ export class StrategyEvaluationService {
     strategyId: string,
     marketData: MarketData,
   ): Promise<StrategyEntryEvaluationResult> {
+    const strategy = await this.loadStrategyWithEntryConditions(strategyId);
+
+    const validationError = this.validateStrategyForEntry(strategy);
+    if (validationError) {
+      return validationError;
+    }
+
+    const enabledConditions = this.conditionFilter.getEnabledEntryConditions(
+      strategy.entryConditions,
+    );
+
+    if (enabledConditions.length === 0) {
+      return this.resultFactory.createFailedEntryResult(strategy, 'No enabled entry conditions');
+    }
+
+    const { required, optional } = this.conditionFilter.partitionEntryConditions(enabledConditions);
+
+    const requiredResults = await this.evaluateConditions(required, marketData);
+    const optionalResults = await this.evaluateConditions(optional, marketData);
+
+    const result = this.buildEntryEvaluationResult(
+      strategy,
+      requiredResults,
+      optionalResults,
+      required.length,
+      optional.length,
+    );
+
+    this.logEntryEvaluationResult(result, marketData.symbol);
+
+    return result;
+  }
+
+  /**
+   * Load strategy with entry conditions from database
+   */
+  private async loadStrategyWithEntryConditions(strategyId: string): Promise<TradingStrategy> {
     const strategy = await this.strategyRepo.findOne({
       where: { id: strategyId },
       relations: ['entryConditions'],
@@ -85,88 +93,105 @@ export class StrategyEvaluationService {
       throw new Error(`Strategy ${strategyId} not found`);
     }
 
+    return strategy;
+  }
+
+  /**
+   * Validate that strategy is eligible for entry evaluation
+   */
+  private validateStrategyForEntry(
+    strategy: TradingStrategy,
+  ): StrategyEntryEvaluationResult | null {
     if (!strategy.isActive) {
-      return this.createFailedEntryResult(strategy, 'Strategy is not active');
+      return this.resultFactory.createFailedEntryResult(strategy, 'Strategy is not active');
     }
+    return null;
+  }
 
-    const enabledConditions = strategy.entryConditions.filter((c) => c.isEnabled);
-
-    if (enabledConditions.length === 0) {
-      return this.createFailedEntryResult(strategy, 'No enabled entry conditions');
-    }
-
-    const requiredConditions = enabledConditions.filter((c) => c.isRequired);
-    const optionalConditions = enabledConditions.filter((c) => !c.isRequired);
-
-    const requiredResults = await Promise.all(
-      requiredConditions.map(async (condition) => ({
+  /**
+   * Evaluate multiple entry conditions in parallel
+   */
+  private async evaluateConditions(
+    conditions: StrategyEntryCondition[],
+    marketData: MarketData,
+  ): Promise<ConditionResult[]> {
+    return Promise.all(
+      conditions.map(async (condition) => ({
         conditionId: condition.id,
         conditionType: condition.conditionType,
-        result: await this.conditionEvaluationService.evaluateEntryCondition(condition, marketData),
+        result: await this.conditionEvaluation.evaluateEntryCondition(condition, marketData),
       })),
     );
+  }
 
-    const optionalResults = await Promise.all(
-      optionalConditions.map(async (condition) => ({
-        conditionId: condition.id,
-        conditionType: condition.conditionType,
-        result: await this.conditionEvaluationService.evaluateEntryCondition(condition, marketData),
-      })),
+  /**
+   * Build the complete entry evaluation result
+   */
+  private buildEntryEvaluationResult(
+    strategy: TradingStrategy,
+    requiredResults: ConditionResult[],
+    optionalResults: ConditionResult[],
+    requiredTotal: number,
+    optionalTotal: number,
+  ): StrategyEntryEvaluationResult {
+    const { passed: requiredPassed, failed: requiredFailed } =
+      this.resultAggregator.partitionResults(requiredResults);
+    const { passed: optionalPassed } = this.resultAggregator.partitionResults(optionalResults);
+
+    const shouldEnter = this.entryLogic.shouldEnter(
+      requiredPassed.length,
+      requiredFailed.length,
+      optionalPassed.length,
+      optionalTotal,
     );
 
-    const requiredPassed = requiredResults.filter((r) => r.result.passed);
-    const requiredFailed = requiredResults.filter((r) => !r.result.passed);
-    const optionalPassed = optionalResults.filter((r) => r.result.passed);
-    const optionalFailed = optionalResults.filter((r) => !r.result.passed);
-
-    const allRequiredPass = requiredFailed.length === 0;
-    const anyOptionalPass = optionalConditions.length === 0 || optionalPassed.length > 0;
-
-    const shouldEnter = allRequiredPass && anyOptionalPass;
-
-    const failureReasons: string[] = [];
-    if (!allRequiredPass) {
-      failureReasons.push(
-        ...requiredFailed.map((r) => `Required ${r.conditionType} failed: ${r.result.reason}`),
-      );
-    }
-    if (optionalConditions.length > 0 && !anyOptionalPass) {
-      failureReasons.push('No optional conditions passed (at least one required)');
-    }
+    const requiredFailureReasons = this.resultAggregator.extractFailureReasons(requiredFailed);
+    const failureReasons = this.entryLogic.buildFailureReasons(
+      requiredFailureReasons,
+      optionalPassed.length,
+      optionalTotal,
+    );
 
     const passedResults = [...requiredPassed, ...optionalPassed];
-    const overallConfidence = this.calculateOverallConfidence(passedResults);
+    const overallConfidence = this.resultAggregator.calculateAverageConfidence(passedResults);
 
-    const result: StrategyEntryEvaluationResult = {
+    const requiredConditionsResult = this.resultFactory.createConditionSetResult(
+      requiredTotal,
+      requiredPassed.length,
+      requiredFailed.length,
+      requiredResults,
+    );
+
+    const optionalConditionsResult = this.resultFactory.createConditionSetResult(
+      optionalTotal,
+      optionalPassed.length,
+      optionalTotal - optionalPassed.length,
+      optionalResults,
+    );
+
+    return this.resultFactory.createEntryResult(
       shouldEnter,
       strategy,
-      requiredConditions: {
-        total: requiredConditions.length,
-        passed: requiredPassed.length,
-        failed: requiredFailed.length,
-        results: requiredResults,
-      },
-      optionalConditions: {
-        total: optionalConditions.length,
-        passed: optionalPassed.length,
-        failed: optionalFailed.length,
-        results: optionalResults,
-      },
+      requiredConditionsResult,
+      optionalConditionsResult,
       overallConfidence,
       failureReasons,
-    };
+    );
+  }
 
-    if (shouldEnter) {
+  /**
+   * Log the entry evaluation result
+   */
+  private logEntryEvaluationResult(result: StrategyEntryEvaluationResult, symbol: string): void {
+    if (result.shouldEnter) {
       this.logger.log(
-        `✅ Entry signal for ${strategy.name} on ${marketData.symbol} (confidence: ${overallConfidence.toFixed(0)}%)`,
+        `✅ Entry signal for ${result.strategy.name} on ${symbol} (confidence: ${result.overallConfidence.toFixed(0)}%)`,
       );
     } else {
       this.logger.debug(
-        `❌ Entry conditions not met for ${strategy.name} on ${marketData.symbol}: ${failureReasons.join('; ')}`,
+        `❌ Entry conditions not met for ${result.strategy.name} on ${symbol}: ${result.failureReasons.join('; ')}`,
       );
     }
-
-    return result;
   }
 
   /**
@@ -177,6 +202,35 @@ export class StrategyEvaluationService {
     positionData: PositionData,
     marketData: MarketData,
   ): Promise<StrategyExitEvaluationResult> {
+    const strategy = await this.loadStrategyWithExitConditions(strategyId);
+
+    const enabledConditions = this.conditionFilter.getEnabledExitConditionsSortedByPriority(
+      strategy.exitConditions,
+    );
+
+    if (enabledConditions.length === 0) {
+      return this.resultFactory.createExitResult(false, strategy, [], 0, [
+        'No enabled exit conditions',
+      ]);
+    }
+
+    const evaluationResults = await this.evaluateExitConditions(
+      enabledConditions,
+      positionData,
+      marketData,
+    );
+
+    const result = this.buildExitEvaluationResult(strategy, evaluationResults);
+
+    this.logExitEvaluationResult(result, marketData.symbol);
+
+    return result;
+  }
+
+  /**
+   * Load strategy with exit conditions from database
+   */
+  private async loadStrategyWithExitConditions(strategyId: string): Promise<TradingStrategy> {
     const strategy = await this.strategyRepo.findOne({
       where: { id: strategyId },
       relations: ['exitConditions'],
@@ -186,56 +240,63 @@ export class StrategyEvaluationService {
       throw new Error(`Strategy ${strategyId} not found`);
     }
 
-    const enabledConditions = strategy.exitConditions
-      .filter((c) => c.isEnabled)
-      .sort((a, b) => a.priority - b.priority);
+    return strategy;
+  }
 
-    if (enabledConditions.length === 0) {
-      return {
-        shouldExit: false,
-        strategy,
-        triggeredConditions: [],
-        overallConfidence: 0,
-        exitReasons: ['No enabled exit conditions'],
-      };
-    }
-
-    const evaluationResults = await Promise.all(
-      enabledConditions.map(async (condition) => ({
+  /**
+   * Evaluate multiple exit conditions in parallel
+   */
+  private async evaluateExitConditions(
+    conditions: StrategyExitCondition[],
+    positionData: PositionData,
+    marketData: MarketData,
+  ): Promise<ExitConditionResult[]> {
+    return Promise.all(
+      conditions.map(async (condition) => ({
         conditionId: condition.id,
         conditionType: condition.conditionType,
         priority: condition.priority,
-        result: await this.conditionEvaluationService.evaluateExitCondition(
+        result: await this.conditionEvaluation.evaluateExitCondition(
           condition,
           positionData,
           marketData,
         ),
       })),
     );
+  }
 
+  /**
+   * Build the complete exit evaluation result
+   */
+  private buildExitEvaluationResult(
+    strategy: TradingStrategy,
+    evaluationResults: ExitConditionResult[],
+  ): StrategyExitEvaluationResult {
     const triggeredConditions = evaluationResults.filter((r) => r.result.passed);
-
     const shouldExit = triggeredConditions.length > 0;
+    const exitReasons = this.resultAggregator.extractExitReasons(triggeredConditions);
+    const overallConfidence = shouldExit
+      ? this.resultAggregator.calculateAverageConfidence(triggeredConditions)
+      : 0;
 
-    const exitReasons = triggeredConditions.map((r) => r.result.reason);
-
-    const overallConfidence = shouldExit ? this.calculateOverallConfidence(triggeredConditions) : 0;
-
-    const result: StrategyExitEvaluationResult = {
+    return this.resultFactory.createExitResult(
       shouldExit,
       strategy,
       triggeredConditions,
       overallConfidence,
       exitReasons,
-    };
+    );
+  }
 
-    if (shouldExit) {
+  /**
+   * Log the exit evaluation result
+   */
+  private logExitEvaluationResult(result: StrategyExitEvaluationResult, symbol: string): void {
+    if (result.shouldExit) {
       this.logger.log(
-        `🚪 Exit signal for ${strategy.name} on ${marketData.symbol} (confidence: ${overallConfidence.toFixed(0)}%): ${exitReasons.join('; ')}`,
+        `🚪 Exit signal for ${result.strategy.name} on ${symbol} (confidence: ${result.overallConfidence.toFixed(0)}%): ${result.exitReasons.join('; ')}`,
       );
     }
-
-    return result;
   }
 
   /**
@@ -281,55 +342,14 @@ export class StrategyEvaluationService {
         } catch (error) {
           const errorMsg = error instanceof Error ? error.message : 'Unknown error';
           this.logger.error(`Error evaluating strategy ${strategy.name}: ${errorMsg}`, error);
-          return this.createFailedEntryResult(strategy, `Evaluation error: ${errorMsg}`);
+          return this.resultFactory.createFailedEntryResult(
+            strategy,
+            `Evaluation error: ${errorMsg}`,
+          );
         }
       }),
     );
 
     return results.filter((r) => r.shouldEnter);
-  }
-
-  /**
-   * Calculate overall confidence from multiple condition results
-   */
-  private calculateOverallConfidence(
-    results: Array<{ result: ConditionEvaluationResult }>,
-  ): number {
-    if (results.length === 0) return 0;
-
-    const confidences = results.map((r) => r.result.confidence ?? 50).filter((c) => c > 0);
-
-    if (confidences.length === 0) return 50;
-
-    const avgConfidence = confidences.reduce((sum, c) => sum + c, 0) / confidences.length;
-
-    return Math.min(95, avgConfidence);
-  }
-
-  /**
-   * Create a failed entry result
-   */
-  private createFailedEntryResult(
-    strategy: TradingStrategy,
-    reason: string,
-  ): StrategyEntryEvaluationResult {
-    return {
-      shouldEnter: false,
-      strategy,
-      requiredConditions: {
-        total: 0,
-        passed: 0,
-        failed: 0,
-        results: [],
-      },
-      optionalConditions: {
-        total: 0,
-        passed: 0,
-        failed: 0,
-        results: [],
-      },
-      overallConfidence: 0,
-      failureReasons: [reason],
-    };
   }
 }
