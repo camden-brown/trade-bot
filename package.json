@@ -79,6 +79,7 @@
     "@angular/forms": "~20.3.0",
     "@angular/platform-browser": "~20.3.0",
     "@angular/router": "~20.3.0",
+    "@anthropic-ai/sdk": "^0.65.0",
     "@nestjs/apollo": "^12.2.2",
     "@nestjs/axios": "^4.0.1",
     "@nestjs/common": "^10.0.2",

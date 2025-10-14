@@ -4,6 +4,7 @@ import { OAuthProvider } from '../../oauth/enums/oauth-provider.enum';
 import { BaseLLMProvider } from './base-llm.provider';
 import { LLMProviderConfig } from '../interfaces/llm.interface';
 import { OpenAIProvider } from './openai.provider';
+import { AnthropicProvider } from './anthropic.provider';
 
 /**
  * Factory service for creating LLM provider instances.
@@ -47,7 +48,7 @@ export class LLMProviderFactory {
         return new OpenAIProvider(config, this.httpService);
 
       case OAuthProvider.ANTHROPIC:
-        throw new Error('Anthropic provider not yet implemented');
+        return new AnthropicProvider(config);
 
       case OAuthProvider.GROK:
         throw new Error('Grok provider not yet implemented');
@@ -68,7 +69,7 @@ export class LLMProviderFactory {
   getSupportedProviders(): OAuthProvider[] {
     return [
       OAuthProvider.OPENAI,
-      // OAuthProvider.ANTHROPIC, // Coming soon
+      OAuthProvider.ANTHROPIC,
       // OAuthProvider.GROK, // Coming soon
       // OAuthProvider.GOOGLE, // Coming soon
     ];

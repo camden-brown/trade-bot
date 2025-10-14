@@ -87,6 +87,37 @@ type SchwabOptionChainType {
   putExpDateMapJson: String
 }
 
+type UserApiKeyType {
+  id: String!
+  userId: String!
+  provider: OAuthProvider!
+  isValid: Boolean!
+  lastValidatedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Supported OAuth and API key providers"""
+enum OAuthProvider {
+  SCHWAB
+  FINNHUB
+  OPENAI
+  ANTHROPIC
+  GROK
+  GOOGLE
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type ApiKeyValidationResult {
+  provider: OAuthProvider!
+  isValid: Boolean!
+  message: String
+}
+
 type ScannerExecutionResultType {
   scannerId: String!
   scannerName: String!
@@ -109,11 +140,6 @@ type OrchestrationResultType {
   results: [ScannerExecutionResultType!]!
   summary: ScannerSummaryType!
 }
-
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
 
 type ScannerSchedulePreviewType {
   scannerId: String!
@@ -148,6 +174,12 @@ type Query {
   getPriceHistory(userId: String!, symbol: String!, periodType: PeriodType, period: Int, frequencyType: FrequencyType, frequency: Int, startDate: Float, endDate: Float, needExtendedHoursData: Boolean, needPreviousClose: Boolean): SchwabPriceHistoryType!
   getMovers(userId: String!, index: MarketIndex!, direction: MoverDirection, change: MoverChange): [SchwabMoverType!]!
   getOptionChain(userId: String!, symbol: String!, contractType: ContractType, strikeCount: Int, includeQuotes: Boolean, range: OptionRange): SchwabOptionChainType!
+
+  """Get list of all supported LLM providers"""
+  supportedLLMProviders: [String!]!
+
+  """Get user's configured LLM providers"""
+  userLLMProviders(userId: String!): [String!]!
 
   """Get preview of upcoming scanner executions for the next N hours"""
   scannerSchedule(hours: Int = 24): GetScheduleResponseType!
@@ -214,6 +246,15 @@ type Mutation {
   exchangeCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
   logout(userId: String!): String!
 
+  """Save or update a user's LLM API key (encrypted at rest)"""
+  saveLLMApiKey(input: SaveLLMApiKeyInput!): UserApiKeyType!
+
+  """Validate a user's API key by making a test request"""
+  validateLLMApiKey(input: ValidateApiKeyInput!): ApiKeyValidationResult!
+
+  """Delete a user's API key for a specific provider"""
+  deleteLLMApiKey(userId: String!, provider: String!): Boolean!
+
   """
   Manually trigger scanner execution for all scheduled scanners at current time
   """
@@ -247,6 +288,17 @@ enum OrderType {
 enum OrderSide {
   BUY
   SELL
+}
+
+input SaveLLMApiKeyInput {
+  userId: String!
+  provider: String!
+  apiKey: String!
+}
+
+input ValidateApiKeyInput {
+  userId: String!
+  provider: String!
 }
 
 input ExecuteScannerInput {

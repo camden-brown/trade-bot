@@ -7,6 +7,9 @@ import { OAuthProvider } from '../../oauth';
 @InputType()
 export class SaveLLMApiKeyInput {
   @Field(() => String)
+  userId!: string;
+
+  @Field(() => String)
   provider!: OAuthProvider;
 
   @Field()

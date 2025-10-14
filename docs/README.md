@@ -31,6 +31,8 @@ Setup guides, how-tos, and operational documentation.
 - [Discord Seed Script](./guides/discord-seed-script.md) - Database seeding for local development
 - [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS
 - [API Key Encryption](./guides/encryption.md) - Using encrypted columns for sensitive data
+- [Claude API Key Setup](./guides/claude-api-key-setup.md) - Setting up Anthropic Claude API keys
+- [LLM GraphQL API](./guides/llm-graphql-api.md) - Managing LLM API keys via GraphQL
 
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.

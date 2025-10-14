@@ -7,10 +7,10 @@ The LLM Integration Module provides API key management for Large Language Models
 ## Supported Providers
 
 ### Currently Implemented
-- **OpenAI** - API key validation
+- **OpenAI** - GPT models with API key validation
+- **Anthropic** - Claude models with API key validation
 
 ### Coming Soon
-- **Anthropic** - Claude models
 - **xAI** - Grok models
 - **Google** - Gemini models
 
@@ -51,9 +51,35 @@ The LLM Integration Module provides API key management for Large Language Models
 - Track validation status and timestamp
 - Automatic re-validation support
 
+### 🔌 GraphQL API
+- Full CRUD operations via GraphQL
+- Type-safe mutations and queries
+- Interactive playground at `/graphql`
+- See [LLM GraphQL API Guide](../guides/llm-graphql-api.md) for examples
+
 ## Usage
 
-### 1. Save User API Key
+### Via GraphQL (Recommended)
+
+See the [LLM GraphQL API Guide](../guides/llm-graphql-api.md) for complete examples.
+
+**Quick Example:**
+```graphql
+mutation {
+  validateLLMApiKey(input: {
+    userId: "user-uuid"
+    provider: "anthropic"
+  }) {
+    provider
+    isValid
+    message
+  }
+}
+```
+
+### Via Service (Programmatic)
+
+#### 1. Save User API Key
 
 ```typescript
 import { LLMService } from './llm.service';
@@ -67,15 +93,15 @@ await llmService.saveUserApiKey(
 );
 ```
 
-### 2. Get User's Configured Providers
+#### 2. Get User's Configured Providers
 
 ```typescript
 // Get all configured LLM providers for a user
 const providers = await llmService.getUserLLMProviders('user-uuid');
-// Returns: [{ id, provider, isValid, lastValidatedAt }]
+// Returns: [OAuthProvider.OPENAI, OAuthProvider.ANTHROPIC]
 ```
 
-### 3. Validate API Key
+#### 3. Validate API Key
 
 ```typescript
 // Manually validate an existing API key
@@ -85,7 +111,7 @@ const isValid = await llmService.validateApiKey(
 );
 ```
 
-### 4. Delete API Key
+#### 4. Delete API Key
 
 ```typescript
 // Remove a user's API key for a provider
@@ -102,41 +128,41 @@ To add support for a new LLM provider:
 ### 1. Update the Enum
 
 ```typescript
-// s../oauth/enums/integration-provider.enum.ts
+// src/oauth/enums/oauth-provider.enum.ts
 export enum OAuthProvider {
   // ... existing providers
-  ANTHROPIC = 'anthropic',
+  GROK = 'grok', // Example: adding xAI Grok
 }
 ```
 
 ### 2. Create Provider Implementation
 
 ```typescript
-// src/llm/providers/anthropic.provider.ts
+// src/llm/providers/grok.provider.ts
 import { Injectable, Logger } from '@nestjs/common';
 import { BaseLLMProvider } from './base-llm.provider';
+import { LLMProviderConfig } from '../interfaces/llm.interface';
 
 @Injectable()
-export class AnthropicProvider extends BaseLLMProvider {
-  protected readonly logger = new Logger(AnthropicProvider.name);
+export class GrokProvider extends BaseLLMProvider {
+  private readonly logger = new Logger(GrokProvider.name);
   
   /**
-   * Validates the Anthropic API key by making a test request
+   * Validates the xAI Grok API key by making a test request
    * @returns True if the API key is valid
    */
   async validateApiKey(): Promise<boolean> {
     try {
-      await firstValueFrom(
-        this.httpService.get('https://api.anthropic.com/v1/models', {
-          headers: {
-            'x-api-key': this.config.apiKey,
-            'anthropic-version': '2023-06-01',
-          },
-        }),
-      );
+      // Example: Make a lightweight test request to xAI API
+      // Adjust based on actual xAI API documentation
+      await this.httpService.get('https://api.x.ai/v1/models', {
+        headers: {
+          'Authorization': `Bearer ${this.config.apiKey}`,
+        },
+      }).toPromise();
       return true;
     } catch (error) {
-      this.logger.error('Anthropic API key validation failed', error);
+      this.logger.error('Grok API key validation failed', error);
       return false;
     }
   }
@@ -147,8 +173,8 @@ export class AnthropicProvider extends BaseLLMProvider {
 
 ```typescript
 // src/llm/providers/llm-provider.factory.ts
-case OAuthProvider.ANTHROPIC:
-  return new AnthropicProvider(config, this.httpService);
+case OAuthProvider.GROK:
+  return new GrokProvider(config, this.httpService);
 ```
 
 ### 4. Update Supported Providers List
@@ -158,7 +184,8 @@ case OAuthProvider.ANTHROPIC:
 getSupportedProviders(): OAuthProvider[] {
   return [
     OAuthProvider.OPENAI,
-    OAuthProvider.ANTHROPIC, // Add new provider
+    OAuthProvider.ANTHROPIC,
+    OAuthProvider.GROK, // Add new provider
   ];
 }
 ```
@@ -198,7 +225,7 @@ The module provides detailed error messages:
 
 ## Future Enhancements
 
-- [ ] Add Anthropic Claude provider
+- [x] Add Anthropic Claude provider ✅ (Completed)
 - [ ] Add xAI Grok provider
 - [ ] Add Google Gemini provider
 - [ ] Add streaming support for real-time responses
