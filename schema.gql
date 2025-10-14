@@ -15,31 +15,6 @@ type SchwabBalanceType {
   total: Float
 }
 
-type SchwabAccountType {
-  accountNumber: String!
-  accountType: String!
-  balances: SchwabBalanceType
-}
-
-type SchwabOrderType {
-  id: String!
-  status: String!
-  symbol: String!
-  quantity: Int!
-  price: Float!
-  type: String!
-  side: String!
-  createdAt: String!
-}
-
-type SchwabQuoteType {
-  symbol: String!
-  description: String!
-  last: Float!
-  change: Float!
-  volume: Int!
-}
-
 type SchwabAuthUrlType {
   url: String!
   codeVerifier: String!
@@ -54,37 +29,10 @@ type SchwabCandleType {
   datetime: Float!
 }
 
-type SchwabPriceHistoryType {
-  candles: [SchwabCandleType!]!
-  symbol: String!
-  empty: Boolean!
-}
-
-type SchwabMoverType {
-  symbol: String!
-  description: String!
-  last: Float!
-  change: Float!
-  percentChange: Float!
-  totalVolume: Int!
-}
-
 type SchwabOptionUnderlyingType {
   symbol: String!
   last: Float!
   change: Float!
-}
-
-type SchwabOptionChainType {
-  symbol: String!
-  status: String!
-  underlying: SchwabOptionUnderlyingType!
-  strategy: String!
-  underlyingPrice: Float!
-  volatility: Float!
-  daysToExpiration: Int!
-  callExpDateMapJson: String
-  putExpDateMapJson: String
 }
 
 type UserApiKeyType {
@@ -162,18 +110,113 @@ type GetScheduleResponseType {
   scanners: [ScannerSchedulePreviewType!]!
 }
 
+type BrokerBalanceType {
+  cash: Float!
+  margin: Float
+  total: Float!
+  currency: String
+}
+
+type BrokerAccountType {
+  accountNumber: String!
+  accountType: String!
+  balances: BrokerBalanceType!
+  provider: BrokerProvider!
+}
+
+"""Supported broker providers"""
+enum BrokerProvider {
+  SCHWAB
+  KRAKEN
+  COINBASE
+  ROBINHOOD
+  INTERACTIVE_BROKERS
+  TD_AMERITRADE
+}
+
+type BrokerOrderType {
+  id: String!
+  status: OrderStatus!
+  symbol: String!
+  quantity: Float!
+  price: Float
+  type: OrderType!
+  side: OrderSide!
+  createdAt: DateTime!
+  filledAt: DateTime
+  filledQuantity: Float
+  averageFillPrice: Float
+  provider: BrokerProvider!
+}
+
+"""Order status"""
+enum OrderStatus {
+  PENDING
+  OPEN
+  FILLED
+  PARTIALLY_FILLED
+  CANCELLED
+  REJECTED
+  EXPIRED
+}
+
+"""Order type (market, limit, etc.)"""
+enum OrderType {
+  MARKET
+  LIMIT
+  STOP
+  STOP_LIMIT
+}
+
+"""Order side (buy/sell)"""
+enum OrderSide {
+  BUY
+  SELL
+}
+
+type BrokerQuoteType {
+  symbol: String!
+  bidPrice: Float
+  askPrice: Float
+  lastPrice: Float!
+  change: Float
+  changePercent: Float
+  volume: Float
+  timestamp: DateTime!
+  provider: BrokerProvider!
+}
+
+type BrokerPositionType {
+  symbol: String!
+  quantity: Float!
+  averagePrice: Float!
+  marketValue: Float!
+  unrealizedPnL: Float!
+  unrealizedPnLPercent: Float!
+  provider: BrokerProvider!
+}
+
+type BrokerCandleType {
+  open: Float!
+  high: Float!
+  low: Float!
+  close: Float!
+  volume: Float!
+  timestamp: DateTime!
+}
+
+type BrokerHistoricalDataType {
+  symbol: String!
+  candles: [BrokerCandleType!]!
+  isEmpty: Boolean!
+  provider: BrokerProvider!
+}
+
 type Query {
   users: [UserType!]!
   user(id: String!): UserType
-  getAccounts(userId: String!): [SchwabAccountType!]!
-  getOrders(userId: String!, accountNumber: String!): [SchwabOrderType!]!
-  getQuote(userId: String!, symbol: String!): SchwabQuoteType!
-  getQuotes(userId: String!, symbols: [String!]!): [SchwabQuoteType!]!
-  getAuthUrl: SchwabAuthUrlType!
-  isAuthenticated(userId: String!): Boolean!
-  getPriceHistory(userId: String!, symbol: String!, periodType: PeriodType, period: Int, frequencyType: FrequencyType, frequency: Int, startDate: Float, endDate: Float, needExtendedHoursData: Boolean, needPreviousClose: Boolean): SchwabPriceHistoryType!
-  getMovers(userId: String!, index: MarketIndex!, direction: MoverDirection, change: MoverChange): [SchwabMoverType!]!
-  getOptionChain(userId: String!, symbol: String!, contractType: ContractType, strikeCount: Int, includeQuotes: Boolean, range: OptionRange): SchwabOptionChainType!
+  getSchwabAuthUrl: SchwabAuthUrlType!
+  isSchwabAuthenticated(userId: String!): Boolean!
 
   """Get list of all supported LLM providers"""
   supportedLLMProviders: [String!]!
@@ -183,68 +226,41 @@ type Query {
 
   """Get preview of upcoming scanner executions for the next N hours"""
   scannerSchedule(hours: Int = 24): GetScheduleResponseType!
-}
 
-"""Period type for price history"""
-enum PeriodType {
-  DAY
-  MONTH
-  YEAR
-  YTD
-}
+  """Get list of all supported broker providers"""
+  supportedBrokerProviders: [String!]!
 
-"""Frequency type for price history candles"""
-enum FrequencyType {
-  MINUTE
-  DAILY
-  WEEKLY
-  MONTHLY
-}
+  """Get all accounts from a specific broker"""
+  brokerAccounts(userId: String!, provider: String!): [BrokerAccountType!]!
 
-"""Market index for movers"""
-enum MarketIndex {
-  DOW_JONES
-  NASDAQ
-  SP500
-}
+  """Get a specific account from a broker"""
+  brokerAccount(userId: String!, provider: String!, accountNumber: String!): BrokerAccountType!
 
-"""Direction for market movers (up or down)"""
-enum MoverDirection {
-  UP
-  DOWN
-}
+  """Get orders for a specific broker account"""
+  brokerOrders(userId: String!, provider: String!, accountNumber: String!): [BrokerOrderType!]!
 
-"""Change type for market movers (value or percent)"""
-enum MoverChange {
-  VALUE
-  PERCENT
-}
+  """Get a quote from a specific broker"""
+  brokerQuote(userId: String!, provider: String!, symbol: String!): BrokerQuoteType!
 
-"""Option contract type"""
-enum ContractType {
-  CALL
-  PUT
-  ALL
-}
+  """Get multiple quotes from a specific broker"""
+  brokerQuotes(userId: String!, provider: String!, symbols: [String!]!): [BrokerQuoteType!]!
 
-"""Option range filter"""
-enum OptionRange {
-  ITM
-  NTM
-  OTM
-  SAK
-  SBK
-  SNK
-  ALL
+  """Get positions for a specific broker account"""
+  brokerPositions(userId: String!, provider: String!, accountNumber: String!): [BrokerPositionType!]!
+
+  """Check if user is authenticated with a specific broker"""
+  isBrokerAuthenticated(userId: String!, provider: String!): Boolean!
+
+  """Get historical price data (candlesticks/OHLCV) for a symbol"""
+  brokerHistoricalData(userId: String!, provider: String!, symbol: String!, periodType: String, period: Float, frequencyType: String, frequency: Float, startDate: String, endDate: String): BrokerHistoricalDataType!
 }
 
 type Mutation {
   createUser(createUserInput: CreateUserInput!): UserType!
   updateUser(updateUserInput: UpdateUserInput!): UserType
   deleteUser(id: String!): Boolean!
-  placeOrder(userId: String!, accountNumber: String!, symbol: String!, quantity: Float!, price: Float!, type: OrderType!, side: OrderSide!): SchwabOrderType!
-  exchangeCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
-  logout(userId: String!): String!
+  exchangeSchwabCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
+  logoutSchwab(userId: String!): String!
 
   """Save or update a user's LLM API key (encrypted at rest)"""
   saveLLMApiKey(input: SaveLLMApiKeyInput!): UserApiKeyType!
@@ -264,6 +280,9 @@ type Mutation {
   Test scanner execution at a specific time to see which scanners would run
   """
   executeScannersAt(time: String!): ExecuteScannerResponseType!
+
+  """Place an order through a specific broker"""
+  placeBrokerOrder(input: PlaceOrderInput!): BrokerOrderType!
 }
 
 input CreateUserInput {
@@ -276,18 +295,6 @@ input UpdateUserInput {
   firstName: String
   lastName: String
   isActive: Boolean
-}
-
-"""Order type for placing trades"""
-enum OrderType {
-  MARKET
-  LIMIT
-}
-
-"""Order side (buy or sell)"""
-enum OrderSide {
-  BUY
-  SELL
 }
 
 input SaveLLMApiKeyInput {
@@ -304,4 +311,15 @@ input ValidateApiKeyInput {
 input ExecuteScannerInput {
   """Optional ISO 8601 timestamp to test execution at a specific time"""
   targetTime: String
+}
+
+input PlaceOrderInput {
+  userId: String!
+  provider: String!
+  accountNumber: String!
+  symbol: String!
+  quantity: Float!
+  price: Float
+  type: String!
+  side: String!
 }
