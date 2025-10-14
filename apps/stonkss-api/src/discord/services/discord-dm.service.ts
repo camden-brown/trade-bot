@@ -44,53 +44,106 @@ export class DiscordDMService {
     message: Message,
     userId: string,
   ): Promise<void> {
-    // Silently ignore if command was sent in a server channel
     if (message.guild) {
-      this.logger.debug(`Ignoring sensitive command !${command} in server channel - DM required`);
-
-      // Delete the user's command message for privacy (if bot has permissions)
-      try {
-        await message.delete();
-      } catch (error) {
-        this.logger.warn(`Could not delete command message - bot may lack permissions: ${error}`);
-      }
-
-      // Exit without responding - completely silent
+      await this.silentlyIgnoreServerMessage(command, message);
       return;
     }
 
-    // Only respond if in DM
+    await this.executeDMCommand(command, message, userId);
+  }
+
+  /**
+   * Silently ignore and delete sensitive command sent in server channel
+   * @param command - Command name
+   * @param message - Discord message
+   * @private
+   */
+  private async silentlyIgnoreServerMessage(command: string, message: Message): Promise<void> {
+    this.logger.debug(`Ignoring sensitive command !${command} in server channel - DM required`);
+
+    await this.deleteCommandMessageForPrivacy(message);
+  }
+
+  /**
+   * Attempt to delete command message for privacy protection
+   * @param message - Discord message
+   * @private
+   */
+  private async deleteCommandMessageForPrivacy(message: Message): Promise<void> {
+    try {
+      await message.delete();
+    } catch (error) {
+      this.logger.warn(`Could not delete command message - bot may lack permissions: ${error}`);
+    }
+  }
+
+  /**
+   * Execute DM-only command
+   * @param command - Command name
+   * @param message - Discord message
+   * @param userId - Bot owner's user ID
+   * @private
+   */
+  private async executeDMCommand(command: string, message: Message, userId: string): Promise<void> {
     try {
       const dmChannel = await message.author.createDM();
-
-      switch (command) {
-        case 'balance':
-          await this.handleBalanceCommand(dmChannel, userId);
-          break;
-        case 'accounts':
-          await this.handleAccountsCommand(dmChannel, userId);
-          break;
-        case 'positions':
-          await this.handlePositionsCommand(dmChannel, userId);
-          break;
-        case 'orders':
-          await this.handleOrdersCommand(dmChannel, userId);
-          break;
-        case 'transactions':
-          await this.handleTransactionsCommand(dmChannel, userId);
-          break;
-        default:
-          await dmChannel.send(`❓ Command \`!${command}\` is not yet implemented. Coming soon!`);
-      }
+      await this.routeDMCommand(command, dmChannel, userId);
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : 'Failed to process DM command';
-      this.logger.error(`Failed to handle DM command !${command}: ${errorMsg}`);
-
-      // Still in DM, so we can notify about the failure
-      await message.reply(
-        '❌ An error occurred while processing your request. Please try again later.',
-      );
+      await this.handleDMCommandError(command, message, error);
     }
+  }
+
+  /**
+   * Route DM command to appropriate handler
+   * @param command - Command name
+   * @param dmChannel - DM channel
+   * @param userId - Bot owner's user ID
+   * @private
+   */
+  private async routeDMCommand(
+    command: string,
+    dmChannel: DMChannel,
+    userId: string,
+  ): Promise<void> {
+    switch (command) {
+      case 'balance':
+        await this.handleBalanceCommand(dmChannel, userId);
+        break;
+      case 'accounts':
+        await this.handleAccountsCommand(dmChannel, userId);
+        break;
+      case 'positions':
+        await this.handlePositionsCommand(dmChannel, userId);
+        break;
+      case 'orders':
+        await this.handleOrdersCommand(dmChannel, userId);
+        break;
+      case 'transactions':
+        await this.handleTransactionsCommand(dmChannel, userId);
+        break;
+      default:
+        await dmChannel.send(`❓ Command \`!${command}\` is not yet implemented. Coming soon!`);
+    }
+  }
+
+  /**
+   * Handle DM command error
+   * @param command - Command name
+   * @param message - Discord message
+   * @param error - Error object
+   * @private
+   */
+  private async handleDMCommandError(
+    command: string,
+    message: Message,
+    error: unknown,
+  ): Promise<void> {
+    const errorMsg = error instanceof Error ? error.message : 'Failed to process DM command';
+    this.logger.error(`Failed to handle DM command !${command}: ${errorMsg}`);
+
+    await message.reply(
+      '❌ An error occurred while processing your request. Please try again later.',
+    );
   }
 
   /**

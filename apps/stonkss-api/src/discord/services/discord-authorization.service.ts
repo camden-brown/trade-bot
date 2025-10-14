@@ -4,9 +4,10 @@ import { Repository } from 'typeorm';
 import { Message } from 'discord.js';
 import { DiscordBot } from '../entities/discord-bot.entity';
 import { DiscordBotAuthorizedUser } from '../entities/discord-bot-authorized-user.entity';
+import { DiscordChannelAuthorizationService } from './discord-channel-authorization.service';
 
 /**
- * Service to manage Discord bot authorization.
+ * Service to manage Discord bot user authorization.
  * Handles checking permissions and managing authorized users.
  */
 @Injectable()
@@ -18,6 +19,7 @@ export class DiscordAuthorizationService {
     private readonly discordBotRepository: Repository<DiscordBot>,
     @InjectRepository(DiscordBotAuthorizedUser)
     private readonly authorizedUserRepository: Repository<DiscordBotAuthorizedUser>,
+    private readonly channelAuthService: DiscordChannelAuthorizationService,
   ) {}
 
   /**
@@ -364,5 +366,48 @@ export class DiscordAuthorizationService {
     }
 
     return isAuthorized;
+  }
+
+  /**
+   * Check if a channel is authorized for bot responses
+   * Delegates to DiscordChannelAuthorizationService
+   * @param botUserId - The Stonkss AI user ID who owns the bot
+   * @param channelId - The Discord channel ID to check
+   * @returns true if authorized or no restrictions set, false otherwise
+   */
+  async isChannelAuthorized(botUserId: string, channelId: string): Promise<boolean> {
+    return this.channelAuthService.isChannelAuthorized(botUserId, channelId);
+  }
+
+  /**
+   * Handle channel authorization command
+   * Delegates to DiscordChannelAuthorizationService
+   * @param message - Discord message
+   * @param args - Command arguments (channel ID or 'list' or 'clear')
+   * @param userId - Bot owner's user ID
+   */
+  async handleAuthorizeChannelCommand(
+    message: Message,
+    args: string[],
+    userId: string,
+  ): Promise<void> {
+    const isOwner = await this.isOwner(userId, message.author.id);
+    await this.channelAuthService.handleAuthorizeChannelCommand(message, args, userId, isOwner);
+  }
+
+  /**
+   * Handle channel deauthorization command
+   * Delegates to DiscordChannelAuthorizationService
+   * @param message - Discord message
+   * @param args - Command arguments (channel ID)
+   * @param userId - Bot owner's user ID
+   */
+  async handleDeauthorizeChannelCommand(
+    message: Message,
+    args: string[],
+    userId: string,
+  ): Promise<void> {
+    const isOwner = await this.isOwner(userId, message.author.id);
+    await this.channelAuthService.handleDeauthorizeChannelCommand(message, args, userId, isOwner);
   }
 }

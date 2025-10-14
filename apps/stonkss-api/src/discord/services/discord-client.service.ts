@@ -45,7 +45,8 @@ export class DiscordClientService implements OnModuleInit {
     const { command, args } = this.parseCommand(message.content);
     if (!command) return;
 
-    if (!(await this.authorizationService.checkAuthorization(message, userId, command))) return;
+    if (!(await this.isUserAuthorized(message, userId, command))) return;
+    if (!(await this.isChannelAuthorizedForServerMessages(message, userId, command))) return;
 
     try {
       this.logger.debug(`Processing command: !${command} for user ${userId}`);
@@ -53,6 +54,51 @@ export class DiscordClientService implements OnModuleInit {
     } catch (error) {
       await this.handleCommandError(error, command, message);
     }
+  }
+
+  /**
+   * Check if user is authorized to execute the command
+   * @param message - Discord message
+   * @param userId - Bot owner's user ID
+   * @param command - Command name
+   * @returns true if authorized, false otherwise
+   * @private
+   */
+  private async isUserAuthorized(
+    message: Message,
+    userId: string,
+    command: string,
+  ): Promise<boolean> {
+    return this.authorizationService.checkAuthorization(message, userId, command);
+  }
+
+  /**
+   * Check if channel is authorized for server messages (DMs are always allowed)
+   * @param message - Discord message
+   * @param userId - Bot owner's user ID
+   * @param command - Command name
+   * @returns true if authorized or is DM, false otherwise
+   * @private
+   */
+  private async isChannelAuthorizedForServerMessages(
+    message: Message,
+    userId: string,
+    command: string,
+  ): Promise<boolean> {
+    if (!message.guild) return true;
+
+    const isChannelAuthorized = await this.authorizationService.isChannelAuthorized(
+      userId,
+      message.channelId,
+    );
+
+    if (!isChannelAuthorized) {
+      this.logger.debug(
+        `Ignoring command !${command} in unauthorized channel ${message.channelId}`,
+      );
+    }
+
+    return isChannelAuthorized;
   }
 
   /**
@@ -98,6 +144,14 @@ export class DiscordClientService implements OnModuleInit {
       }
       case 'authorized': {
         await this.authorizationService.handleAuthorizedCommand(message, userId);
+        break;
+      }
+      case 'authchannel': {
+        await this.authorizationService.handleAuthorizeChannelCommand(message, args, userId);
+        break;
+      }
+      case 'deauthchannel': {
+        await this.authorizationService.handleDeauthorizeChannelCommand(message, args, userId);
         break;
       }
       case 'help':

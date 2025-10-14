@@ -108,7 +108,11 @@ src/{feature}/
 - **Imports**: Use absolute paths from `src/` (configured in `tsconfig.base.json`)
 - **Error Handling**: Comprehensive try/catch with logging in services
 - **Comments**: Avoid inline code comments; use JSDoc comments only for public APIs and complex logic
+  - **Inline comments indicate need for refactoring**: If you need inline comments to explain what code does, extract that code into a well-named private method instead
+  - **Self-documenting code**: Method names should clearly express intent (e.g., `isChannelAuthorizedForServerMessages()` vs `// Check if channel is authorized`)
+  - **TODOs are acceptable**: Comments indicating future work (`// TODO: Implement X`) are fine
 - **Testing**: Jest configured but not yet implemented (follow NX patterns when adding)
+- **Discord Terminology**: Always refer to Discord servers as "servers", never "guilds" (Discord.js API still uses `message.guild` property, but comments/logs should say "server")
 
 ## Documentation Guidelines
 

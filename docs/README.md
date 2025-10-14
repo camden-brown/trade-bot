@@ -25,6 +25,7 @@ Setup guides, how-tos, and operational documentation.
 - [Discord Bot Setup](./guides/discord-bot-setup.md) - Creating and configuring Discord bots
 - [Discord Bot Auto-Start](./guides/discord-bot-auto-start.md) - Bot lifecycle and startup behavior
 - [Discord Authorization](./guides/discord-authorization.md) - User permission system
+- [Discord Channel Authorization](./guides/discord-channel-authorization.md) - Restrict bot responses to specific channels
 - [Discord DM-Only Commands](./guides/discord-dm-commands.md) - Private message routing for sensitive data
 - [Discord Seed Script](./guides/discord-seed-script.md) - Database seeding for local development
 - [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS

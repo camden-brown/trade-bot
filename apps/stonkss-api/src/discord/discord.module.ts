@@ -7,6 +7,7 @@ import { DiscordCommandService } from './services/discord-command.service';
 import { DiscordClientService } from './services/discord-client.service';
 import { DiscordBotLifecycleService } from './services/discord-bot-lifecycle.service';
 import { DiscordAuthorizationService } from './services/discord-authorization.service';
+import { DiscordChannelAuthorizationService } from './services/discord-channel-authorization.service';
 import { DiscordHelpService } from './services/discord-help.service';
 import { DiscordDMService } from './services/discord-dm.service';
 import { FinnhubModule } from '../finnhub/finnhub.module';
@@ -24,6 +25,7 @@ import { UsersModule } from '../users/users.module';
     DiscordClientService,
     DiscordBotLifecycleService,
     DiscordAuthorizationService,
+    DiscordChannelAuthorizationService,
     DiscordHelpService,
     DiscordDMService,
   ],
@@ -33,6 +35,7 @@ import { UsersModule } from '../users/users.module';
     DiscordClientService,
     DiscordBotLifecycleService,
     DiscordAuthorizationService,
+    DiscordChannelAuthorizationService,
     DiscordHelpService,
     DiscordDMService,
   ],
