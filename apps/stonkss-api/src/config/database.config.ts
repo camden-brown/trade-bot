@@ -9,6 +9,8 @@ import { UserApiKey } from '../users/entities/user-api-keys.entity';
 import { TradingStrategy } from '../trading/entities/trading-strategy.entity';
 import { Scanner } from '../trading/entities/scanner.entity';
 import { ScannerSymbol } from '../trading/entities/scanner-symbol.entity';
+import { StrategyEntryCondition } from '../trading/entities/strategy-entry-condition.entity';
+import { StrategyExitCondition } from '../trading/entities/strategy-exit-condition.entity';
 
 const baseConfig = {
   type: 'postgres' as const,
@@ -27,6 +29,8 @@ const baseConfig = {
     TradingStrategy,
     Scanner,
     ScannerSymbol,
+    StrategyEntryCondition,
+    StrategyExitCondition,
   ],
   migrations: ['src/migrations/*.ts'],
 };

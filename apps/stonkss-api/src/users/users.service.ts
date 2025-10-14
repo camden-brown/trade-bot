@@ -3,6 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './entities/user.entity';
 
+type UserUpdateData = Partial<Pick<User, 'firstName' | 'lastName' | 'isActive' | 'communityId'>>;
+
 @Injectable()
 export class UsersService {
   constructor(
@@ -23,7 +25,7 @@ export class UsersService {
     return this.userRepository.save(user);
   }
 
-  async update(id: string, updateData: Partial<User>): Promise<User | null> {
+  async update(id: string, updateData: UserUpdateData): Promise<User | null> {
     await this.userRepository.update(id, updateData);
     return this.userRepository.findOneBy({ id });
   }
