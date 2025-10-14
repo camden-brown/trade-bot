@@ -45,9 +45,9 @@ Bot: (no response - silently ignores)
 
 **In DMs:**
 ```
-You: !balance
-Bot: 💰 Account Balance
-     [Shows your balance - DMs always work!]
+You: !accounts
+Bot: � Your Trading Accounts
+     [Shows your accounts - DMs always work!]
 ```
 
 ## ✅ That's it!
@@ -101,7 +101,7 @@ Want to authorize the channel you're currently in?
 !ping  # Should be silent
 
 # 4. Test in DM
-!balance  # Should work (DMs always work)
+!accounts  # Should work (DMs always work)
 ```
 
 ### Organizing Multiple Bots

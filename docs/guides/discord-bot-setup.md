@@ -262,12 +262,12 @@ You can restrict certain commands to specific channels:
 | `!quote SYMBOL` | Get detailed quote | `!quote AAPL` |
 | `!chart SYMBOL` | Get price chart (coming soon) | `!chart MSFT` |
 
-### Account Commands (Requires Schwab Integration)
+### Account Commands (DM Only - Requires Broker Integration)
 | Command | Description | Example |
 |---------|-------------|---------|
-| `!balance` | Check account balance | `!balance` |
-| `!positions` | View current positions | `!positions` |
-| `!orders` | View recent orders | `!orders` |
+| `!accounts` | View all accounts and portfolio totals | `!accounts` |
+| `!positions` | View current positions with P/L | `!positions` |
+| `!orders` | View recent orders with status | `!orders` |
 
 ### Alert Commands (Coming Soon)
 | Command | Description | Example |

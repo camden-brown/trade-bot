@@ -1,14 +1,23 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { Message } from 'discord.js';
 import { DiscordBotLifecycleService } from './discord-bot-lifecycle.service';
-import { DiscordCommandService } from './discord-command.service';
 import { DiscordAuthorizationService } from './discord-authorization.service';
-import { DiscordHelpService } from './discord-help.service';
 import { DiscordDMService } from './discord-dm.service';
+import {
+  PingCommandHandler,
+  PriceCommandHandler,
+  HelpCommandHandler,
+  AuthorizeCommandHandler,
+  RevokeCommandHandler,
+  AuthorizedCommandHandler,
+  AuthorizeChannelCommandHandler,
+  DeauthorizeChannelCommandHandler,
+} from '../handlers';
 
 /**
  * Service to handle Discord bot message processing and command routing.
  * Automatically starts all active bots when the NestJS application starts.
+ * Delegates command execution to specialized handlers.
  */
 @Injectable()
 export class DiscordClientService implements OnModuleInit {
@@ -16,10 +25,16 @@ export class DiscordClientService implements OnModuleInit {
 
   constructor(
     private readonly lifecycleService: DiscordBotLifecycleService,
-    private readonly commandService: DiscordCommandService,
     private readonly authorizationService: DiscordAuthorizationService,
-    private readonly helpService: DiscordHelpService,
     private readonly dmService: DiscordDMService,
+    private readonly pingHandler: PingCommandHandler,
+    private readonly priceHandler: PriceCommandHandler,
+    private readonly helpHandler: HelpCommandHandler,
+    private readonly authorizeHandler: AuthorizeCommandHandler,
+    private readonly revokeHandler: RevokeCommandHandler,
+    private readonly authorizedHandler: AuthorizedCommandHandler,
+    private readonly authChannelHandler: AuthorizeChannelCommandHandler,
+    private readonly deauthChannelHandler: DeauthorizeChannelCommandHandler,
   ) {}
 
   /**
@@ -129,33 +144,28 @@ export class DiscordClientService implements OnModuleInit {
   ): Promise<void> {
     switch (command) {
       case 'ping':
-        await this.handlePingCommand(message);
+        await this.pingHandler.handle(args, message, userId);
         break;
       case 'price':
-        await this.handlePriceCommand(args, message, userId);
+        await this.priceHandler.handle(args, message, userId);
         break;
-      case 'authorize': {
-        await this.authorizationService.handleAuthorizeCommand(message, args, userId);
+      case 'authorize':
+        await this.authorizeHandler.handle(args, message, userId);
         break;
-      }
-      case 'revoke': {
-        await this.authorizationService.handleRevokeCommand(message, userId);
+      case 'revoke':
+        await this.revokeHandler.handle(args, message, userId);
         break;
-      }
-      case 'authorized': {
-        await this.authorizationService.handleAuthorizedCommand(message, userId);
+      case 'authorized':
+        await this.authorizedHandler.handle(args, message, userId);
         break;
-      }
-      case 'authchannel': {
-        await this.authorizationService.handleAuthorizeChannelCommand(message, args, userId);
+      case 'authchannel':
+        await this.authChannelHandler.handle(args, message, userId);
         break;
-      }
-      case 'deauthchannel': {
-        await this.authorizationService.handleDeauthorizeChannelCommand(message, args, userId);
+      case 'deauthchannel':
+        await this.deauthChannelHandler.handle(args, message, userId);
         break;
-      }
       case 'help':
-        await this.helpService.handleHelpCommand(message, userId);
+        await this.helpHandler.handle(args, message, userId);
         break;
       default:
         if (this.dmService.isDMOnlyCommand(command)) {
@@ -165,46 +175,6 @@ export class DiscordClientService implements OnModuleInit {
             `❓ Unknown command: \`!${command}\`. Type \`!help\` for available commands.`,
           );
         }
-    }
-  }
-
-  /**
-   * Handle ping command
-   * @param message - Discord message
-   * @private
-   */
-  private async handlePingCommand(message: Message): Promise<void> {
-    await message.reply('Pong! 🏓');
-  }
-
-  /**
-   * Handle price command
-   * @param args - Command arguments
-   * @param message - Discord message
-   * @param userId - Bot owner's user ID
-   * @private
-   */
-  private async handlePriceCommand(
-    args: string[],
-    message: Message,
-    userId: string,
-  ): Promise<void> {
-    if (args.length === 0) {
-      await message.reply('❌ Please provide a stock symbol. Example: `!price AAPL`');
-      return;
-    }
-
-    const symbol = args[0].toUpperCase();
-    const loadingMsg = await message.reply(`⏳ Fetching price for ${symbol}...`);
-
-    try {
-      const priceResult = await this.commandService.handlePriceCommand(userId, symbol);
-      const formattedMessage = this.commandService.formatPriceMessage(priceResult);
-      await loadingMsg.edit(formattedMessage);
-    } catch (priceError) {
-      const errorMsg = priceError instanceof Error ? priceError.message : 'Failed to fetch price';
-      await loadingMsg.edit(`❌ ${errorMsg}`);
-      throw priceError;
     }
   }
 

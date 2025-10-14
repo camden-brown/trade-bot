@@ -8,7 +8,7 @@ Financial commands are now **completely silent** in public channels and **only f
 
 ### In Public Channels (Server)
 ```
-User types: !balance
+User types: !accounts
 
 Bot behavior:
 1. ❌ No response (complete silence)
@@ -19,11 +19,11 @@ Bot behavior:
 
 ### In Direct Messages
 ```
-User types: !balance
+User types: !accounts
 
 Bot behavior:
 1. ✅ Executes command
-2. 💰 Sends account balance
+2. � Shows trading accounts
 3. 🔒 Data stays private
 ```
 
@@ -61,18 +61,17 @@ Market Data:
 • !price SYMBOL - Get current stock price
 
 🔒 Financial Commands (DM Only):
-• !balance - Check account balances
-• !accounts - List your Schwab accounts
-• !positions - View current positions
+• !accounts - View all accounts and portfolio totals
+• !positions - View current positions with profit/loss
+• !orders - View recent orders with status
 ```
 
 ### Step 3: User Uses Command in DM
 ```
-User: !balance
+User: !accounts
 
-Bot: 💰 Account Balance
-     Checking: $5,432.10
-     Brokerage: $12,345.67
+Bot: � Your Trading Accounts
+     [Rich embed with account details and portfolio totals]
 ```
 
 ## 🛡️ What Changed
@@ -101,9 +100,9 @@ const isDM = !message.guild;
 if (isDM) {
   helpText += `
 🔒 Financial Commands (DM Only):
-• !balance - Check account balances
-• !accounts - List your Schwab accounts
-• !positions - View current positions`;
+• !accounts - View all accounts and portfolio totals
+• !positions - View current positions with profit/loss
+• !orders - View recent orders with status`;
 }
 ```
 
@@ -111,14 +110,14 @@ if (isDM) {
 
 ### Scenario 1: Unauthorized User in Server
 ```
-MaliciousUser in #trading: !balance
+MaliciousUser in #trading: !accounts
 [No response - command silently deleted]
 [MaliciousUser has no idea financial commands even exist]
 ```
 
 ### Scenario 2: Authorized User in Server
 ```
-AuthorizedUser in #trading: !balance
+AuthorizedUser in #trading: !accounts
 [No response - command silently deleted]
 [User knows to check DMs from the help tip]
 ```
@@ -130,17 +129,17 @@ Bot: 💡 Tip: DM me directly to access account and financial commands
 
 NewUser in Bot DM: !help
 Bot: 🔒 Financial Commands (DM Only):
-     • !balance
      • !accounts
      • !positions
+     • !orders
 ```
 
 ## 🚀 Commands Available
 
 ### DM-Only Commands
-- `!balance` - Account balances
-- `!accounts` - Schwab account list
-- `!positions` - Current positions
+- `!accounts` - View all accounts with portfolio totals
+- `!positions` - Current positions with P/L
+- `!orders` - Recent orders with status
 
 ### Public Commands (Work Everywhere)
 - `!price SYMBOL` - Stock prices
@@ -155,15 +154,15 @@ Bot: 🔒 Financial Commands (DM Only):
 1. **Test Silent Deletion in Server:**
    ```bash
    # In any server channel:
-   Type: !balance
+   Type: !accounts
    Expected: Message disappears, no bot response
    ```
 
 2. **Test DM Execution:**
    ```bash
    # In bot DM:
-   Type: !balance
-   Expected: Account balance shown
+   Type: !accounts
+   Expected: Rich embed with account details shown
    ```
 
 3. **Test Context-Aware Help:**
@@ -192,17 +191,17 @@ Bot: 🔒 Financial Commands (DM Only):
 
 ### Before (Acknowledged in Public)
 ```
-User: !balance
+User: !accounts
 Bot: 🔒 Sending via DM...
 ```
 **Problem:** Everyone knows:
 - Financial commands exist
 - This user has accounts
-- They're checking their balance
+- They're checking their accounts
 
 ### After (Silent)
 ```
-User: !balance
+User: !accounts
 [silence]
 ```
 **Benefits:**

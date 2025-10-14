@@ -328,7 +328,7 @@ npm run migration:revert
 2. Bot responds: "Channel authorized" ✅
 3. In #bot-commands: !ping → Bot responds ✅
 4. In #general: !ping → No response (silently ignored) ✅
-5. DM the bot: !balance → Bot responds (DMs not affected) ✅
+5. DM the bot: !accounts → Bot responds (DMs not affected) ✅
 ```
 
 ### Test Scenario 3: Multiple Channels
@@ -393,7 +393,7 @@ npm run migration:revert
 ### Bot responds in DMs but not servers
 
 This is expected if:
-- DM-only commands (like `!balance`) are being used
+- DM-only commands (like `!accounts`) are being used
 - Server channel authorization is active
 
 **Solution:** Authorize the server channel for non-DM commands

@@ -12,6 +12,7 @@ System architecture, design patterns, and integration documentation.
 - [Alpaca Database Credentials](./architecture/alpaca-database-credentials.md) - Per-user encrypted API key storage implementation
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
 - [LLM Integration](./architecture/llm-integration.md) - Multi-provider LLM API key management with encryption
+- [Discord Command Handler Refactoring](./architecture/discord-command-handler-refactoring.md) - Handler-based command architecture pattern
 - [Discord DM Service](./architecture/discord-dm-service.md) - Dedicated service for DM-only financial commands
 - [Trading Scanner System](./architecture/trading-scanner-system.md) - Real-time market scanning and analysis
 - [Trading Strategy](./architecture/trading-strategy.md) - Algorithmic trading logic and execution

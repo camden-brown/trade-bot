@@ -93,13 +93,12 @@ export class DiscordHelpService {
     return `
 
 **🔒 Financial Commands (DM Only):**
-• \`!balance\` - Check account balances across all integrated brokers
 • \`!accounts\` - List your brokerage accounts
 • \`!positions\` - View current positions across all accounts
 • \`!orders\` - View recent orders
 
 _Note: These commands only work in direct messages for your security_
-_Supports: Schwab, Kraken, Coinbase, and other integrated brokers_`;
+_Supports: Schwab, Alpaca (more brokers coming soon)_`;
   }
 
   /**

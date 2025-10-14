@@ -10,6 +10,21 @@ import { DiscordAuthorizationService } from './services/discord-authorization.se
 import { DiscordChannelAuthorizationService } from './services/discord-channel-authorization.service';
 import { DiscordHelpService } from './services/discord-help.service';
 import { DiscordDMService } from './services/discord-dm.service';
+import {
+  // DM Command Handlers
+  AccountsCommandHandler,
+  PositionsCommandHandler,
+  OrdersCommandHandler,
+  // Regular Command Handlers
+  PingCommandHandler,
+  PriceCommandHandler,
+  HelpCommandHandler,
+  AuthorizeCommandHandler,
+  RevokeCommandHandler,
+  AuthorizedCommandHandler,
+  AuthorizeChannelCommandHandler,
+  DeauthorizeChannelCommandHandler,
+} from './handlers';
 import { FinnhubModule } from '../finnhub/finnhub.module';
 import { UsersModule } from '../users/users.module';
 import { BrokerModule } from '../broker/broker.module';
@@ -30,6 +45,19 @@ import { BrokerModule } from '../broker/broker.module';
     DiscordChannelAuthorizationService,
     DiscordHelpService,
     DiscordDMService,
+    // DM Command Handlers
+    AccountsCommandHandler,
+    PositionsCommandHandler,
+    OrdersCommandHandler,
+    // Regular Command Handlers
+    PingCommandHandler,
+    PriceCommandHandler,
+    HelpCommandHandler,
+    AuthorizeCommandHandler,
+    RevokeCommandHandler,
+    AuthorizedCommandHandler,
+    AuthorizeChannelCommandHandler,
+    DeauthorizeChannelCommandHandler,
   ],
   exports: [
     DiscordBotService,
