@@ -84,6 +84,7 @@ export class DiscordBotLifecycleService {
       intents: [
         GatewayIntentBits.Guilds,
         GatewayIntentBits.GuildMessages,
+        GatewayIntentBits.DirectMessages,
         GatewayIntentBits.MessageContent,
       ],
       partials: [Partials.Channel, Partials.Message],
