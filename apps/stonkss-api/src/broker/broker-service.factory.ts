@@ -2,6 +2,7 @@ import { Injectable, Logger, BadRequestException } from '@nestjs/common';
 import { BrokerProvider } from './enums/broker-provider.enum';
 import { IBrokerService } from './interfaces/broker.interface';
 import { SchwabBrokerAdapter } from './adapters/schwab-broker.adapter';
+import { AlpacaBrokerAdapter } from './adapters/alpaca-broker.adapter';
 
 /**
  * Factory service for routing broker requests to the appropriate provider.
@@ -24,10 +25,12 @@ export class BrokerServiceFactory {
   constructor(
     // Inject broker services as they're implemented
     private readonly schwabAdapter: SchwabBrokerAdapter,
+    private readonly alpacaAdapter: AlpacaBrokerAdapter,
     // private readonly krakenAdapter: KrakenBrokerAdapter,
   ) {
     // Register broker services
     this.registerBroker(BrokerProvider.SCHWAB, schwabAdapter);
+    this.registerBroker(BrokerProvider.ALPACA, alpacaAdapter);
     // this.registerBroker(BrokerProvider.KRAKEN, krakenAdapter);
   }
 

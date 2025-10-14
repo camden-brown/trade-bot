@@ -52,6 +52,7 @@ type BrokerAccountType {
 """Supported broker providers"""
 enum BrokerProvider {
   SCHWAB
+  ALPACA
   KRAKEN
   COINBASE
   ROBINHOOD
@@ -142,6 +143,14 @@ type BrokerHistoricalDataType {
   provider: BrokerProvider!
 }
 
+type AlpacaCredentialsStatus {
+  isConfigured: Boolean!
+  isValid: Boolean
+  isPaper: Boolean
+  apiKeyPrefix: String
+  lastValidatedAt: DateTime
+}
+
 type UserApiKeyType {
   id: String!
   userId: String!
@@ -155,6 +164,7 @@ type UserApiKeyType {
 """Supported OAuth and API key providers"""
 enum OAuthProvider {
   SCHWAB
+  ALPACA
   FINNHUB
   OPENAI
   ANTHROPIC
@@ -244,6 +254,7 @@ type Query {
 
   """Get historical price data (candlesticks/OHLCV) for a symbol"""
   brokerHistoricalData(userId: String!, provider: String!, symbol: String!, periodType: String, period: Float, frequencyType: String, frequency: Float, startDate: String, endDate: String): BrokerHistoricalDataType!
+  alpacaCredentialsStatus(userId: String!): AlpacaCredentialsStatus!
 
   """Get list of all supported LLM providers"""
   supportedLLMProviders: [String!]!
@@ -264,6 +275,9 @@ type Mutation {
 
   """Place an order through a specific broker"""
   placeBrokerOrder(input: PlaceOrderInput!): BrokerOrderType!
+  saveAlpacaCredentials(input: SaveAlpacaCredentialsInput!): Boolean!
+  validateAlpacaCredentials(userId: String!): Boolean!
+  deleteAlpacaCredentials(userId: String!): Boolean!
 
   """Save or update a user's LLM API key (encrypted at rest)"""
   saveLLMApiKey(input: SaveLLMApiKeyInput!): UserApiKeyType!
@@ -306,6 +320,13 @@ input PlaceOrderInput {
   price: Float
   type: String!
   side: String!
+}
+
+input SaveAlpacaCredentialsInput {
+  userId: String!
+  apiKeyId: String!
+  apiSecret: String!
+  isPaper: Boolean
 }
 
 input SaveLLMApiKeyInput {

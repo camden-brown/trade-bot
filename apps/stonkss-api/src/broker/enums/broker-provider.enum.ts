@@ -4,6 +4,7 @@
  */
 export enum BrokerProvider {
   SCHWAB = 'schwab', // Charles Schwab
+  ALPACA = 'alpaca', // Alpaca Markets (paper trading)
   KRAKEN = 'kraken', // Kraken (crypto)
   COINBASE = 'coinbase', // Coinbase (crypto)
   ROBINHOOD = 'robinhood', // Robinhood

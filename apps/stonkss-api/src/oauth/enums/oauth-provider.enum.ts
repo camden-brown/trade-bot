@@ -4,6 +4,7 @@
  */
 export enum OAuthProvider {
   SCHWAB = 'schwab', // Charles Schwab brokerage
+  ALPACA = 'alpaca', // Alpaca Markets trading API
   FINNHUB = 'finnhub', // Finnhub market data
   OPENAI = 'openai', // OpenAI GPT models
   ANTHROPIC = 'anthropic', // Anthropic Claude models

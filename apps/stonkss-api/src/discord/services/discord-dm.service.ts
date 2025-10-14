@@ -131,7 +131,7 @@ export class DiscordDMService {
     await dmChannel.send(
       `❌ **No broker integrations found**\n\n` +
         `To use the \`!${commandName}\` command, please authenticate with a broker using the GraphQL API first.\n\n` +
-        `_Supported brokers: Schwab`,
+        `_Supported brokers: Schwab, Alpaca_`,
     );
   }
 
@@ -152,7 +152,7 @@ export class DiscordDMService {
       } catch (error) {
         const errorMsg = error instanceof Error ? error.message : 'Unknown error';
         this.logger.error(`Failed to process ${provider}: ${errorMsg}`);
-        responses.push(`_Error fetching ${this.formatProviderName(provider)} data_\\n`);
+        responses.push(`_Error fetching ${this.formatProviderName(provider)} data_\n`);
       }
     }
 
@@ -173,25 +173,25 @@ export class DiscordDMService {
       const accounts = await service.getAccounts(userId);
 
       if (accounts.length === 0) {
-        return `**${this.formatProviderName(provider)}**\\n_No accounts found_\\n`;
+        return `**${this.formatProviderName(provider)}**\n_No accounts found_\n`;
       }
 
       return this.buildBalanceSection(provider, accounts);
     });
 
     const totalValue = await this.calculateTotalPortfolioValue(userId);
-    const response = `💰 **Account Balance**\\n\\n${sections.join('\\n')}\\n**Total Portfolio Value: $${totalValue.toFixed(2)}**`;
+    const response = `💰 **Account Balance**\n\n${sections.join('\n')}\n**Total Portfolio Value: $${totalValue.toFixed(2)}**`;
 
     await dmChannel.send(response);
   }
 
   private buildBalanceSection(provider: BrokerProvider, accounts: BrokerAccount[]): string {
-    let section = `**${this.formatProviderName(provider)}**\\n`;
+    let section = `**${this.formatProviderName(provider)}**\n`;
 
     for (const account of accounts) {
-      section += `• ${account.accountType} (****${account.accountNumber.slice(-4)})\\n`;
-      section += `  Cash: $${account.balances.cash.toFixed(2)}\\n`;
-      section += `  Total: $${account.balances.total.toFixed(2)}\\n`;
+      section += `• ${account.accountType} (****${account.accountNumber.slice(-4)})\n`;
+      section += `  Cash: $${account.balances.cash.toFixed(2)}\n`;
+      section += `  Total: $${account.balances.total.toFixed(2)}\n`;
     }
 
     return section;
@@ -231,22 +231,22 @@ export class DiscordDMService {
       const accounts = await service.getAccounts(userId);
 
       if (accounts.length === 0) {
-        return `**${this.formatProviderName(provider)}**\\n_No accounts found_\\n`;
+        return `**${this.formatProviderName(provider)}**\n_No accounts found_\n`;
       }
 
       return this.buildAccountsSection(provider, accounts);
     });
 
-    const response = `📊 **Your Accounts**\\n\\n${sections.join('\\n')}`;
+    const response = `📊 **Your Accounts**\n\n${sections.join('\n')}`;
     await dmChannel.send(response);
   }
 
   private buildAccountsSection(provider: BrokerProvider, accounts: BrokerAccount[]): string {
-    let section = `**${this.formatProviderName(provider)}**\\n`;
+    let section = `**${this.formatProviderName(provider)}**\n`;
 
     for (const account of accounts) {
-      section += `• ${account.accountNumber} - ${account.accountType}\\n`;
-      section += `  Balance: $${account.balances.total.toFixed(2)}\\n`;
+      section += `• ${account.accountNumber} - ${account.accountType}\n`;
+      section += `  Balance: $${account.balances.total.toFixed(2)}\n`;
     }
 
     return section;
@@ -287,8 +287,8 @@ export class DiscordDMService {
 
     const response =
       sections.length > 0
-        ? `📈 **Current Positions**\\n\\n${sections.join('\\n')}`
-        : '📈 **Current Positions**\\n\\n_No open positions found across all accounts_';
+        ? `📈 **Current Positions**\n\n${sections.join('\n')}`
+        : '📈 **Current Positions**\n\n_No open positions found across all accounts_';
 
     await dmChannel.send(response);
   }
@@ -298,15 +298,15 @@ export class DiscordDMService {
     accountNumber: string,
     positions: BrokerPosition[],
   ): string {
-    let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\\n`;
+    let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\n`;
 
     for (const position of positions) {
       const emoji = position.unrealizedPnL >= 0 ? '📈' : '📉';
       const sign = position.unrealizedPnL >= 0 ? '+' : '';
-      section += `${emoji} ${position.symbol} - ${position.quantity} shares\\n`;
-      section += `  Avg Price: $${position.averagePrice.toFixed(2)}\\n`;
-      section += `  Market Value: $${position.marketValue.toFixed(2)}\\n`;
-      section += `  P&L: ${sign}$${position.unrealizedPnL.toFixed(2)} (${sign}${position.unrealizedPnLPercent.toFixed(2)}%)\\n\\n`;
+      section += `${emoji} ${position.symbol} - ${position.quantity} shares\n`;
+      section += `  Avg Price: $${position.averagePrice.toFixed(2)}\n`;
+      section += `  Market Value: $${position.marketValue.toFixed(2)}\n`;
+      section += `  P&L: ${sign}$${position.unrealizedPnL.toFixed(2)} (${sign}${position.unrealizedPnLPercent.toFixed(2)}%)\n\n`;
     }
 
     return section;
@@ -347,8 +347,8 @@ export class DiscordDMService {
 
     const response =
       sections.length > 0
-        ? `📋 **Recent Orders**\\n\\n${sections.join('\\n')}`
-        : '📋 **Recent Orders**\\n\\n_No recent orders found across all accounts_';
+        ? `📋 **Recent Orders**\n\n${sections.join('\n')}`
+        : '📋 **Recent Orders**\n\n_No recent orders found across all accounts_';
 
     await dmChannel.send(response);
   }
@@ -358,18 +358,18 @@ export class DiscordDMService {
     accountNumber: string,
     orders: BrokerOrder[],
   ): string {
-    let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\\n`;
+    let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\n`;
 
     for (const order of orders.slice(0, 5)) {
       const statusEmoji = this.getOrderStatusEmoji(order.status);
       section += `${statusEmoji} ${order.side} ${order.quantity} ${order.symbol} @ `;
       section += order.price ? `$${order.price.toFixed(2)}` : 'Market';
-      section += ` (${order.status})\\n`;
-      section += `  Type: ${order.type} | Created: ${order.createdAt.toLocaleDateString()}\\n`;
+      section += ` (${order.status})\n`;
+      section += `  Type: ${order.type} | Created: ${order.createdAt.toLocaleDateString()}\n`;
       if (order.filledQuantity) {
-        section += `  Filled: ${order.filledQuantity}/${order.quantity}\\n`;
+        section += `  Filled: ${order.filledQuantity}/${order.quantity}\n`;
       }
-      section += '\\n';
+      section += '\n';
     }
 
     return section;
@@ -379,8 +379,8 @@ export class DiscordDMService {
     this.logger.log(`Handling !transactions command for user ${userId} in DM`);
 
     await dmChannel.send(
-      '💳 **Transaction History**\\n\\n' +
-        '🚧 This feature is not yet implemented.\\n' +
+      '💳 **Transaction History**\n\n' +
+        '🚧 This feature is not yet implemented.\n' +
         'Transaction history will be available in a future update.',
     );
   }
@@ -393,6 +393,7 @@ export class DiscordDMService {
       [BrokerProvider.ROBINHOOD]: 'Robinhood',
       [BrokerProvider.INTERACTIVE_BROKERS]: 'Interactive Brokers',
       [BrokerProvider.TD_AMERITRADE]: 'TD Ameritrade',
+      [BrokerProvider.ALPACA]: 'Alpaca Markets',
     };
     return providerNames[provider] || provider;
   }
