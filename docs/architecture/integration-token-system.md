@@ -1,18 +1,18 @@
-# Integration Token System Architecture
+# OAuth Token System Architecture
 
 ## Overview
 
-The Integration Token System provides a **generic, reusable infrastructure** for managing OAuth tokens from any third-party integration provider (Schwab, Finnhub, etc.).
+The OAuth Token System provides a **generic, reusable infrastructure** for managing OAuth tokens from any third-party integration provider (Schwab, Finnhub, etc.).
 
 ## Architecture Diagram
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
 │                  Integration Module                          │
-│  (src/integrations/)                                        │
+│  (src/oauth/)                                        │
 │                                                              │
 │  ┌──────────────────────────────────────────────────────┐  │
-│  │  IntegrationTokenService (Generic Token CRUD)        │  │
+│  │  OAuthTokenService (Generic Token CRUD)        │  │
 │  │  - saveTokens()                                      │  │
 │  │  - getTokens()                                       │  │
 │  │  - updateTokens()                                    │  │
@@ -24,7 +24,7 @@ The Integration Token System provides a **generic, reusable infrastructure** for
 │                           │                                  │
 │  ┌────────────────────────┴──────────────────────────────┐  │
 ┌─────────────────────────────────────────────────────────┐
-│         IntegrationProvider Enum (Type Safety)          │
+│         OAuthProvider Enum (Type Safety)          │
 ├─────────────────────────────────────────────────────────┤
 │  │  - SCHWAB                                            │  │
 │  │  - FINNHUB                                           │  │
@@ -33,8 +33,8 @@ The Integration Token System provides a **generic, reusable infrastructure** for
 │  └──────────────────────────────────────────────────────┘  │
 │                                                              │
 │  ┌──────────────────────────────────────────────────────┐  │
-│  │  IntegrationToken Entity (Database Model)            │  │
-│  │  Table: integration_tokens                           │  │
+│  │  OAuthToken Entity (Database Model)            │  │
+│  │  Table: oauth_tokens                           │  │
 │  │  - id, userId, provider                              │  │
 │  │  - accessToken, refreshToken, expiresAt              │  │
 │  └──────────────────────────────────────────────────────┘  │
@@ -54,12 +54,12 @@ The Integration Token System provides a **generic, reusable infrastructure** for
 
 ## Key Components
 
-### 1. IntegrationProvider Enum
+### 1. OAuthProvider Enum
 
-**Location**: `src/integrations/enums/integration-provider.enum.ts`
+**Location**: `src/oauth/enums/integration-provider.enum.ts`
 
 ```typescript
-export enum IntegrationProvider {
+export enum OAuthProvider {
   SCHWAB = 'schwab',    // Charles Schwab brokerage
   FINNHUB = 'finnhub',  // Finnhub market data
 }
@@ -67,12 +67,12 @@ export enum IntegrationProvider {
 
 **Purpose**: Type-safe provider names to prevent typos and ensure consistency.
 
-### 2. IntegrationTokens Interface
+### 2. OAuthTokens Interface
 
-**Location**: `src/integrations/interfaces/integration-tokens.interface.ts`
+**Location**: `src/oauth/interfaces/integration-tokens.interface.ts`
 
 ```typescript
-export interface IntegrationTokens {
+export interface OAuthTokens {
   access_token: string;
   refresh_token: string;
   token_type: string;
@@ -84,13 +84,13 @@ export interface IntegrationTokens {
 
 **Purpose**: Generic token structure that all OAuth providers extend.
 
-### 3. IntegrationToken Entity
+### 3. OAuthToken Entity
 
-**Location**: `src/integrations/entities/integration-token.entity.ts`
+**Location**: `src/oauth/entities/integration-token.entity.ts`
 
 ```typescript
-@Entity('integration_tokens')
-export class IntegrationToken {
+@Entity('oauth_tokens')
+export class OAuthToken {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
@@ -98,7 +98,7 @@ export class IntegrationToken {
   userId!: string;
 
   @Column({ type: 'varchar', length: 50 })
-  provider!: string;  // Uses IntegrationProvider enum values
+  provider!: string;  // Uses OAuthProvider enum values
 
   @Column({ type: 'text' })
   accessToken!: string;
@@ -110,11 +110,11 @@ export class IntegrationToken {
 }
 ```
 
-**Database**: `integration_tokens` table with foreign key to `user` table.
+**Database**: `oauth_tokens` table with foreign key to `user` table.
 
-### 4. IntegrationTokenService
+### 4. OAuthTokenService
 
-**Location**: `src/integrations/services/integration-token.service.ts`
+**Location**: `src/oauth/services/integration-token.service.ts`
 
 **Methods**:
 - `saveTokens(userId, provider, tokens)` - Save new OAuth tokens
@@ -130,15 +130,15 @@ export class IntegrationToken {
 
 ### Service Delegation Pattern
 
-Integration-specific services delegate token management to `IntegrationTokenService`:
+Integration-specific services delegate token management to `OAuthTokenService`:
 
 ```typescript
 @Injectable()
 export class SchwabTokenService {
-  private readonly PROVIDER = IntegrationProvider.SCHWAB;
+  private readonly PROVIDER = OAuthProvider.SCHWAB;
 
   constructor(
-    private readonly integrationTokenService: IntegrationTokenService,
+    private readonly integrationTokenService: OAuthTokenService,
   ) {}
 
   async saveTokens(userId: string, tokens: SchwabTokens): Promise<void> {
@@ -165,14 +165,14 @@ Service-specific token interfaces extend the generic interface:
 
 ```typescript
 // Generic interface
-export interface IntegrationTokens {
+export interface OAuthTokens {
   access_token: string;
   refresh_token: string;
   // ... common fields
 }
 
 // Schwab-specific interface
-export interface SchwabTokens extends IntegrationTokens {
+export interface SchwabTokens extends OAuthTokens {
   // Schwab-specific fields can be added here if needed
 }
 ```
@@ -185,7 +185,7 @@ export interface SchwabTokens extends IntegrationTokens {
 ## Module Structure
 
 ```
-src/integrations/
+src/oauth/
 ├── entities/
 │   └── integration-token.entity.ts      # Database model
 ├── services/
@@ -203,7 +203,7 @@ src/integrations/
 ### Step 1: Add Provider to Enum
 
 ```typescript
-export enum IntegrationProvider {
+export enum OAuthProvider {
   SCHWAB = 'schwab',
   FINNHUB = 'finnhub',
   NEW_PROVIDER = 'new_provider',  // Add here
@@ -213,9 +213,9 @@ export enum IntegrationProvider {
 ### Step 2: Create Provider-Specific Interface (Optional)
 
 ```typescript
-import { IntegrationTokens } from '@integrations';
+import { OAuthTokens } from '@integrations';
 
-export interface NewProviderTokens extends IntegrationTokens {
+export interface NewProviderTokens extends OAuthTokens {
   // Provider-specific fields
 }
 ```
@@ -225,10 +225,10 @@ export interface NewProviderTokens extends IntegrationTokens {
 ```typescript
 @Injectable()
 export class NewProviderTokenService {
-  private readonly PROVIDER = IntegrationProvider.NEW_PROVIDER;
+  private readonly PROVIDER = OAuthProvider.NEW_PROVIDER;
 
   constructor(
-    private readonly integrationTokenService: IntegrationTokenService,
+    private readonly integrationTokenService: OAuthTokenService,
   ) {}
 
   async saveTokens(userId: string, tokens: NewProviderTokens): Promise<void> {
@@ -256,10 +256,10 @@ export class NewProviderModule {}
 
 ## Database Schema
 
-### integration_tokens Table
+### oauth_tokens Table
 
 ```sql
-CREATE TABLE integration_tokens (
+CREATE TABLE oauth_tokens (
   id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
   user_id UUID NOT NULL REFERENCES user(id) ON DELETE CASCADE,
   provider VARCHAR(50) NOT NULL,
@@ -273,7 +273,7 @@ CREATE TABLE integration_tokens (
   updated_at TIMESTAMP NOT NULL DEFAULT now(),
   
   -- Indexes
-  INDEX idx_integration_tokens_user_provider (user_id, provider)
+  INDEX idx_oauth_tokens_user_provider (user_id, provider)
 );
 ```
 
@@ -302,15 +302,15 @@ CREATE TABLE integration_tokens (
 ### Unit Tests
 
 ```typescript
-describe('IntegrationTokenService', () => {
+describe('OAuthTokenService', () => {
   it('should save tokens for a provider', async () => {
-    await service.saveTokens(userId, IntegrationProvider.SCHWAB, tokens);
-    const saved = await service.getTokens(userId, IntegrationProvider.SCHWAB);
+    await service.saveTokens(userId, OAuthProvider.SCHWAB, tokens);
+    const saved = await service.getTokens(userId, OAuthProvider.SCHWAB);
     expect(saved).toMatchObject(tokens);
   });
 
   it('should return null for non-existent tokens', async () => {
-    const tokens = await service.getTokens(userId, IntegrationProvider.FINNHUB);
+    const tokens = await service.getTokens(userId, OAuthProvider.FINNHUB);
     expect(tokens).toBeNull();
   });
 
@@ -326,13 +326,13 @@ describe('IntegrationTokenService', () => {
 
 ```typescript
 describe('SchwabTokenService Integration', () => {
-  it('should delegate to IntegrationTokenService', async () => {
+  it('should delegate to OAuthTokenService', async () => {
     await schwabService.saveTokens(userId, tokens);
     
     // Verify tokens were saved with correct provider
     const saved = await integrationService.getTokens(
       userId, 
-      IntegrationProvider.SCHWAB
+      OAuthProvider.SCHWAB
     );
     expect(saved).toBeDefined();
   });
@@ -346,7 +346,7 @@ describe('SchwabTokenService Integration', () => {
 - No duplicate code across integration services
 
 ### 2. Type Safety ✅
-- `IntegrationProvider` enum prevents typos
+- `OAuthProvider` enum prevents typos
 - TypeScript enforces correct provider usage
 - Compile-time error detection
 
@@ -361,7 +361,7 @@ describe('SchwabTokenService Integration', () => {
 - Consistent patterns across all integrations
 
 ### 5. Testability ✅
-- Easy to mock `IntegrationTokenService`
+- Easy to mock `OAuthTokenService`
 - Test once, confident everywhere
 - Clear boundaries between components
 
@@ -374,7 +374,7 @@ describe('SchwabTokenService Integration', () => {
 ## Version History
 
 - **v1.0** (Oct 2025) - Initial implementation with Schwab and Finnhub support
-- Table renamed from `tokens` to `integration_tokens`
+- Table renamed from `tokens` to `oauth_tokens`
 - Field renamed from `name` to `provider`
 - Extracted generic service from Schwab-specific code
 

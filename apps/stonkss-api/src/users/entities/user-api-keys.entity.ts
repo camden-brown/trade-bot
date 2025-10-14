@@ -8,7 +8,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from './user.entity';
-import { IntegrationProvider } from '../../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../../oauth/enums/oauth-provider.enum';
 import { EncryptedColumnTransformer } from '../../common/utils/encrypted-column.transformer';
 
 /**
@@ -45,14 +45,14 @@ export class UserApiKey {
 
   /**
    * Integration provider name (e.g., 'openai', 'finnhub')
-   * @see IntegrationProvider enum for available providers
+   * @see OAuthProvider enum for available providers
    */
   @Column({
     name: 'provider',
     type: 'varchar',
     length: 50,
   })
-  provider!: IntegrationProvider;
+  provider!: OAuthProvider;
 
   /**
    * The actual API key string

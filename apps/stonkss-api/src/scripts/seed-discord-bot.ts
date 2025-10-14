@@ -4,7 +4,7 @@ import * as readline from 'readline';
 import { User } from '../users/entities/user.entity';
 import { DiscordBot } from '../discord/entities/discord-bot.entity';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../oauth';
 
 /**
  * Seed script to create a test user with Discord bot and Finnhub API key
@@ -150,7 +150,7 @@ async function upsertApiKey(
   apiKey: string,
 ): Promise<UserApiKey> {
   let userApiKey = await apiKeyRepo.findOne({
-    where: { userId, provider: IntegrationProvider.FINNHUB },
+    where: { userId, provider: OAuthProvider.FINNHUB },
   });
 
   if (userApiKey) {
@@ -161,7 +161,7 @@ async function upsertApiKey(
   } else {
     userApiKey = apiKeyRepo.create({
       userId,
-      provider: IntegrationProvider.FINNHUB,
+      provider: OAuthProvider.FINNHUB,
       apiKey,
       isValid: true,
     });

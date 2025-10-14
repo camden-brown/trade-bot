@@ -4,10 +4,10 @@ import { SchwabAuthService } from './schwab-auth.service';
 import { SchwabApiService } from './schwab-api.service';
 import { SchwabTokenService } from './schwab-token.service';
 import { SchwabResolver } from './schwab.resolver';
-import { IntegrationsModule } from '../integrations/integrations.module';
+import { OAuthModule } from '../oauth/oauth.module';
 
 @Module({
-  imports: [HttpModule, IntegrationsModule],
+  imports: [HttpModule, OAuthModule],
   providers: [SchwabAuthService, SchwabApiService, SchwabTokenService, SchwabResolver],
   exports: [SchwabAuthService, SchwabApiService, SchwabTokenService],
 })

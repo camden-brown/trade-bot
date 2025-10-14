@@ -1,5 +1,5 @@
 import { Entity, Column, PrimaryGeneratedColumn, OneToMany, ManyToOne, JoinColumn } from 'typeorm';
-import { IntegrationToken } from '../../integrations/entities/integration-token.entity';
+import { OAuthToken } from '../../oauth/entities/oauth-token.entity';
 import { UserApiKey } from './user-api-keys.entity';
 import { Community } from './community.entity';
 import { TradingStrategy } from '../../strategy/entities';
@@ -19,8 +19,8 @@ export class User {
   @Column({ default: true })
   isActive!: boolean;
 
-  @OneToMany(() => IntegrationToken, (token: IntegrationToken) => token.user)
-  integrationTokens!: IntegrationToken[];
+  @OneToMany(() => OAuthToken, (token: OAuthToken) => token.user)
+  integrationTokens!: OAuthToken[];
 
   @OneToMany(() => UserApiKey, (apiKey: UserApiKey) => apiKey.user)
   userApiKeys!: UserApiKey[];

@@ -57,12 +57,12 @@ The LLM Integration Module provides API key management for Large Language Models
 
 ```typescript
 import { LLMService } from './llm.service';
-import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../oauth/enums/integration-provider.enum';
 
 // Validates and saves an encrypted API key
 await llmService.saveUserApiKey(
   'user-uuid',
-  IntegrationProvider.OPENAI,
+  OAuthProvider.OPENAI,
   'sk-proj-...'
 );
 ```
@@ -81,7 +81,7 @@ const providers = await llmService.getUserLLMProviders('user-uuid');
 // Manually validate an existing API key
 const isValid = await llmService.validateApiKey(
   'user-uuid',
-  IntegrationProvider.OPENAI
+  OAuthProvider.OPENAI
 );
 ```
 
@@ -91,7 +91,7 @@ const isValid = await llmService.validateApiKey(
 // Remove a user's API key for a provider
 await llmService.deleteUserApiKey(
   'user-uuid',
-  IntegrationProvider.OPENAI
+  OAuthProvider.OPENAI
 );
 ```
 
@@ -102,8 +102,8 @@ To add support for a new LLM provider:
 ### 1. Update the Enum
 
 ```typescript
-// src/integrations/enums/integration-provider.enum.ts
-export enum IntegrationProvider {
+// s../oauth/enums/integration-provider.enum.ts
+export enum OAuthProvider {
   // ... existing providers
   ANTHROPIC = 'anthropic',
 }
@@ -147,7 +147,7 @@ export class AnthropicProvider extends BaseLLMProvider {
 
 ```typescript
 // src/llm/providers/llm-provider.factory.ts
-case IntegrationProvider.ANTHROPIC:
+case OAuthProvider.ANTHROPIC:
   return new AnthropicProvider(config, this.httpService);
 ```
 
@@ -155,10 +155,10 @@ case IntegrationProvider.ANTHROPIC:
 
 ```typescript
 // src/llm/providers/llm-provider.factory.ts
-getSupportedProviders(): IntegrationProvider[] {
+getSupportedProviders(): OAuthProvider[] {
   return [
-    IntegrationProvider.OPENAI,
-    IntegrationProvider.ANTHROPIC, // Add new provider
+    OAuthProvider.OPENAI,
+    OAuthProvider.ANTHROPIC, // Add new provider
   ];
 }
 ```
@@ -222,5 +222,5 @@ When adding a new provider:
 ## Related Documentation
 
 - [Encryption Guide](../guides/encryption.md) - How encryption works
-- [Integration Providers](../../apps/stonkss-api/src/integrations/enums/integration-provider.enum.ts) - Available providers
+- [Integration Providers](../../apps/stonkss-api/s../oauth/enums/integration-provider.enum.ts) - Available providers
 - [User API Keys Entity](../../apps/stonkss-api/src/users/entities/user-api-keys.entity.ts) - Database schema

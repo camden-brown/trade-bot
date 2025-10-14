@@ -1,32 +1,28 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { IntegrationToken } from '../entities/integration-token.entity';
-import { IntegrationProvider } from '../enums/integration-provider.enum';
-import { IntegrationTokens } from '../interfaces/integration-tokens.interface';
+import { OAuthToken } from '../entities/oauth-token.entity';
+import { OAuthProvider } from '../enums/oauth-provider.enum';
+import { OAuthTokens } from '../interfaces/oauth-tokens.interface';
 
 /**
- * Generic service for managing OAuth tokens for any integration provider.
+ * Generic service for managing OAuth 2.0 tokens for any provider.
  * This service provides CRUD operations for tokens and can be used by
- * any integration-specific service (Schwab, Finnhub, etc.)
+ * any provider-specific service (Schwab, Finnhub, etc.)
  */
 @Injectable()
-export class IntegrationTokenService {
-  private readonly logger = new Logger(IntegrationTokenService.name);
+export class OAuthTokenService {
+  private readonly logger = new Logger(OAuthTokenService.name);
 
   constructor(
-    @InjectRepository(IntegrationToken)
-    private tokenRepository: Repository<IntegrationToken>,
+    @InjectRepository(OAuthToken)
+    private tokenRepository: Repository<OAuthToken>,
   ) {}
 
   /**
    * Save new tokens for a user and provider
    */
-  async saveTokens(
-    userId: string,
-    provider: IntegrationProvider,
-    tokens: IntegrationTokens,
-  ): Promise<void> {
+  async saveTokens(userId: string, provider: OAuthProvider, tokens: OAuthTokens): Promise<void> {
     const tokenEntity = this.tokenRepository.create({
       userId,
       provider,
@@ -45,10 +41,7 @@ export class IntegrationTokenService {
   /**
    * Get the most recent tokens for a user and provider
    */
-  async getTokens(
-    userId: string,
-    provider: IntegrationProvider,
-  ): Promise<IntegrationTokens | null> {
+  async getTokens(userId: string, provider: OAuthProvider): Promise<OAuthTokens | null> {
     const tokenEntity = await this.tokenRepository.findOne({
       where: { userId, provider },
       order: { createdAt: 'DESC' },
@@ -71,11 +64,7 @@ export class IntegrationTokenService {
   /**
    * Update existing tokens or create new ones if they don't exist
    */
-  async updateTokens(
-    userId: string,
-    provider: IntegrationProvider,
-    tokens: IntegrationTokens,
-  ): Promise<void> {
+  async updateTokens(userId: string, provider: OAuthProvider, tokens: OAuthTokens): Promise<void> {
     const existingToken = await this.tokenRepository.findOne({
       where: { userId, provider },
       order: { createdAt: 'DESC' },
@@ -99,7 +88,7 @@ export class IntegrationTokenService {
   /**
    * Delete all tokens for a user and provider
    */
-  async deleteTokens(userId: string, provider: IntegrationProvider): Promise<void> {
+  async deleteTokens(userId: string, provider: OAuthProvider): Promise<void> {
     await this.tokenRepository.delete({ userId, provider });
     this.logger.log(`Deleted ${provider} tokens for user ${userId}`);
   }
@@ -107,7 +96,7 @@ export class IntegrationTokenService {
   /**
    * Check if a user has valid tokens for a provider
    */
-  async isAuthenticated(userId: string, provider: IntegrationProvider): Promise<boolean> {
+  async isAuthenticated(userId: string, provider: OAuthProvider): Promise<boolean> {
     const tokens = await this.getTokens(userId, provider);
     return tokens !== null;
   }
@@ -115,7 +104,7 @@ export class IntegrationTokenService {
   /**
    * Check if a user's tokens have expired
    */
-  async areTokensExpired(userId: string, provider: IntegrationProvider): Promise<boolean> {
+  async areTokensExpired(userId: string, provider: OAuthProvider): Promise<boolean> {
     const tokenEntity = await this.tokenRepository.findOne({
       where: { userId, provider },
       order: { createdAt: 'DESC' },

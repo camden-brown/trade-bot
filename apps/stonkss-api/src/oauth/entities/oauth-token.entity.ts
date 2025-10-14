@@ -11,7 +11,7 @@ import { User } from '../../users/entities/user.entity';
 import { EncryptedColumnTransformer } from '../../common/utils/encrypted-column.transformer';
 
 /**
- * Entity for storing OAuth 2.0 tokens from third-party integrations.
+ * Entity for storing OAuth 2.0 tokens from third-party services.
  *
  * **USE THIS TABLE FOR**: OAuth integrations that require token refresh and expiration tracking
  * - Access tokens that expire
@@ -26,8 +26,8 @@ import { EncryptedColumnTransformer } from '../../common/utils/encrypted-column.
  *
  * @see UserApiKey - For simple, static API keys
  */
-@Entity('integration_tokens')
-export class IntegrationToken {
+@Entity('oauth_tokens')
+export class OAuthToken {
   /** Unique identifier for the token record */
   @PrimaryGeneratedColumn('uuid')
   id!: string;
@@ -41,7 +41,7 @@ export class IntegrationToken {
   @JoinColumn({ name: 'userId' })
   user!: User;
 
-  /** Integration provider name (e.g., 'schwab', 'google', 'github') */
+  /** OAuth provider name (e.g., 'schwab', 'google', 'github') */
   @Column()
   provider!: string;
 

@@ -1,4 +1,4 @@
-import { IntegrationTokens } from '../../integrations/interfaces/integration-tokens.interface';
+import { OAuthTokens } from '../../oauth/interfaces/oauth-tokens.interface';
 import { OrderType, OrderSide, PeriodType, FrequencyType, PutCall } from '../enums/schwab.enum';
 
 export interface SchwabConfig {
@@ -10,7 +10,7 @@ export interface SchwabConfig {
   authorizationUrl: string;
 }
 
-export interface SchwabTokens extends IntegrationTokens {
+export interface SchwabTokens extends OAuthTokens {
   // Schwab-specific token fields can be added here if needed
 }
 

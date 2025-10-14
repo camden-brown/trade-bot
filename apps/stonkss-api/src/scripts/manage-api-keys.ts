@@ -3,7 +3,7 @@ import { DataSource } from 'typeorm';
 import * as readline from 'readline';
 import { getDataSourceConfig } from '../config/database.config';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../oauth/enums/oauth-provider.enum';
 
 /**
  * CLI tool for managing user API keys
@@ -54,12 +54,12 @@ function displayMenu(): void {
 function displayProviders(): void {
   console.log('\nAvailable Providers:');
   const providers = [
-    IntegrationProvider.OPENAI,
-    IntegrationProvider.ANTHROPIC,
-    IntegrationProvider.GROK,
-    IntegrationProvider.GOOGLE,
-    IntegrationProvider.SCHWAB,
-    IntegrationProvider.FINNHUB,
+    OAuthProvider.OPENAI,
+    OAuthProvider.ANTHROPIC,
+    OAuthProvider.GROK,
+    OAuthProvider.GOOGLE,
+    OAuthProvider.SCHWAB,
+    OAuthProvider.FINNHUB,
   ];
   providers.forEach((provider, index) => {
     console.log(`${index + 1}. ${provider}`);
@@ -70,16 +70,16 @@ function displayProviders(): void {
 /**
  * Gets provider from user selection
  */
-async function selectProvider(): Promise<IntegrationProvider> {
+async function selectProvider(): Promise<OAuthProvider> {
   displayProviders();
   const selection = await prompt('Select provider (number): ');
   const providers = [
-    IntegrationProvider.OPENAI,
-    IntegrationProvider.ANTHROPIC,
-    IntegrationProvider.GROK,
-    IntegrationProvider.GOOGLE,
-    IntegrationProvider.SCHWAB,
-    IntegrationProvider.FINNHUB,
+    OAuthProvider.OPENAI,
+    OAuthProvider.ANTHROPIC,
+    OAuthProvider.GROK,
+    OAuthProvider.GOOGLE,
+    OAuthProvider.SCHWAB,
+    OAuthProvider.FINNHUB,
   ];
 
   const index = parseInt(selection) - 1;

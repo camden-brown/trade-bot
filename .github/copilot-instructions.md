@@ -31,16 +31,16 @@ src/{feature}/
 └── {feature}.module.ts
 ```
 
-### Shared Integrations Module
+### Shared OAuth Module
 
-- **Purpose**: Generic token management for third-party OAuth integrations
-- **Location**: `src/integrations/`
+- **Purpose**: Generic OAuth 2.0 token management for third-party service authentication
+- **Location**: `src/oauth/`
 - **Key Components**:
-  - `IntegrationTokenService` - Reusable CRUD operations for OAuth tokens
-  - `IntegrationProvider` enum - Type-safe provider names (SCHWAB, FINNHUB, etc.)
-  - `IntegrationTokens` interface - Generic token structure
-  - `IntegrationToken` entity - Database model for `integration_tokens` table
-- **Usage**: Integration-specific services (e.g., `SchwabTokenService`) delegate to `IntegrationTokenService`
+  - `OAuthTokenService` - Reusable CRUD operations for OAuth tokens
+  - `OAuthProvider` enum - Type-safe provider names (SCHWAB, FINNHUB, OPENAI, etc.)
+  - `OAuthTokens` interface - Generic OAuth token structure
+  - `OAuthToken` entity - Database model for `oauth_tokens` table
+- **Usage**: Provider-specific services (e.g., `SchwabTokenService`) delegate to `OAuthTokenService`
 - **Pattern**: Service delegation with provider enum for type safety
 
 ### Database Configuration
@@ -59,25 +59,26 @@ src/{feature}/
 ### External API Integration
 
 - **Service Pattern**: Dedicated services for external APIs (e.g., `SchwabAuthService`, `SchwabApiService`)
-- **Token Management**: Use `IntegrationTokenService` for OAuth token CRUD operations
-- **Provider Enum**: Always use `IntegrationProvider` enum for type safety (never string literals)
-- **Interface Extension**: Integration-specific token interfaces extend `IntegrationTokens`
-- **Service Delegation**: Integration services delegate token operations to `IntegrationTokenService`
+- **Token Management**: Use `OAuthTokenService` for OAuth token CRUD operations
+- **Provider Enum**: Always use `OAuthProvider` enum for type safety (never string literals)
+- **Interface Extension**: Provider-specific token interfaces extend `OAuthTokens`
+- **Service Delegation**: Provider services delegate token operations to `OAuthTokenService`
 - **HTTP Client**: Use `@nestjs/axios` with `HttpModule`
 - **Type Safety**: Define interfaces for all API responses, avoid `any` types
 - **Error Handling**: Comprehensive logging with `this.logger.error()`
 
 ### Migration Workflow
 
-- **Generation**: `npm run migration:generate -- MigrationName` (requires active DB connection)
-- **Manual Creation**: `npm run migration:create -- MigrationName`
-- **Execution**: `npm run migration:run`
-- **Rollback**: `npm run migration:revert`
-- **Naming**: Timestamp-based with descriptive names (e.g., `1699123456789-CreateUsersTable.ts`)
+- **Auto-Generation**: `npm run migration:generate MigrationName` - Automatically generates migration by comparing entity definitions to database schema (requires active DB connection)
+- **Manual Creation**: `npm run migration:create MigrationName` - Creates empty migration template with unique timestamp for manual implementation (no DB needed)
+- **Execution**: `npm run migration:run` - Runs all pending migrations
+- **Rollback**: `npm run migration:revert` - Reverts the last executed migration
+- **Naming**: Automatically timestamp-prefixed (e.g., `1699123456789-CreateUsersTable.ts`) - script handles timestamp generation
 - **TypeORM API Preferred**: Always prefer TypeORM's `Table`, `TableColumn`, `TableForeignKey`, `TableIndex` classes over raw SQL queries
 - **No Raw SQL**: Avoid `queryRunner.query()` with raw SQL strings - use TypeORM's programmatic API methods like `createTable()`, `createForeignKey()`, `createIndex()`, etc.
 - **Dynamic Constraint Discovery**: When dropping constraints/indexes in `down()` methods, use `queryRunner.getTable()` to get metadata and find constraints/indexes by characteristics (column names) rather than hard-coded names
 - **Reversible Migrations**: All migrations must have proper `down()` methods that can cleanly rollback changes
+- **Script Location**: `apps/stonkss-api/scripts/create-migration.sh` - Unified script handling both create and generate modes with automatic unique timestamp generation
 
 ## Development Workflow
 

@@ -3,7 +3,7 @@ import * as dotenv from 'dotenv';
 import { DataSource, Repository } from 'typeorm';
 import { getDataSourceConfig } from '../config/database.config';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { IntegrationToken } from '../integrations/entities/integration-token.entity';
+import { OAuthToken } from '../oauth/entities/oauth-token.entity';
 
 // Load environment variables from .env file
 dotenv.config();
@@ -113,7 +113,7 @@ function validateConfiguration(): void {
  * Detects if a record was encrypted with the old encryption key by intercepting
  * console output during decryption.
  *
- * @param record - The record to check (UserApiKey or IntegrationToken)
+ * @param record - The record to check (UserApiKey or OAuthToken)
  * @param accessFn - Function that accesses encrypted fields to trigger decryption
  * @returns true if the record was decrypted using ENCRYPTION_KEY_OLD, false otherwise
  *
@@ -343,7 +343,7 @@ async function processEntityType<T extends { id: string }>(
  * 1. Validates encryption key configuration
  * 2. Connects to the database
  * 3. Processes UserApiKey records (apiKey field)
- * 4. Processes IntegrationToken records (accessToken and refreshToken fields)
+ * 4. Processes OAuthToken records (accessToken and refreshToken fields)
  * 5. Displays summary statistics
  *
  * Records encrypted with ENCRYPTION_KEY_OLD are detected and re-encrypted
@@ -395,9 +395,9 @@ async function forceReencryptAll(args: CommandLineArgs): Promise<ReencryptionSta
 
     await processEntityType(
       dataSource,
-      IntegrationToken,
-      'IntegrationToken',
-      (record: IntegrationToken) => {
+      OAuthToken,
+      'OAuthToken',
+      (record: OAuthToken) => {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const _a = record.accessToken;
         // eslint-disable-next-line @typescript-eslint/no-unused-vars

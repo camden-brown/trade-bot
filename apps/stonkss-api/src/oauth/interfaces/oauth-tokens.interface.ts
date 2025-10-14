@@ -1,7 +1,7 @@
 /**
- * Generic interface for OAuth tokens from any integration provider
+ * Generic interface for OAuth 2.0 tokens from any provider
  */
-export interface IntegrationTokens {
+export interface OAuthTokens {
   access_token: string;
   refresh_token: string;
   token_type: string;

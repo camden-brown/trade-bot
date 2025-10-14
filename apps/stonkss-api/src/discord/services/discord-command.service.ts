@@ -1,8 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { FinnhubApiService } from '../../finnhub/finnhub-api.service';
 import { UserApiKeyService } from '../../users/services/user-api-key.service';
-import { IntegrationProvider } from '../../integrations/enums/integration-provider.enum';
 import { PriceCommandResult } from '../interfaces/discord.interface';
+import { OAuthProvider } from '../../oauth';
 
 /**
  * Service for handling Discord bot commands.
@@ -22,7 +22,7 @@ export class DiscordCommandService {
    */
   async handlePriceCommand(userId: string, symbol: string): Promise<PriceCommandResult> {
     // Get user's Finnhub API key
-    const apiKey = await this.userApiKeyService.getApiKey(userId, IntegrationProvider.FINNHUB);
+    const apiKey = await this.userApiKeyService.getApiKey(userId, OAuthProvider.FINNHUB);
 
     if (!apiKey) {
       throw new Error('Finnhub API key not found. Please configure your API keys.');

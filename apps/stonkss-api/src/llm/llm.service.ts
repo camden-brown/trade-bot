@@ -1,9 +1,9 @@
 import { Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../oauth/enums/oauth-provider.enum';
 import { LLMProviderFactory } from './providers/llm-provider.factory';
+import { UserApiKey } from '../users/entities/user-api-keys.entity';
 
 /**
  * Service for managing LLM API keys.
@@ -37,7 +37,7 @@ export class LLMService {
    *
    * @throws {NotFoundException} If user doesn't have API key for provider
    */
-  async validateApiKey(userId: string, provider: IntegrationProvider): Promise<boolean> {
+  async validateApiKey(userId: string, provider: OAuthProvider): Promise<boolean> {
     this.logger.log(`Validating API key for user ${userId} with provider ${provider}`);
 
     const apiKey = await this.getUserApiKey(userId, provider);
@@ -69,12 +69,12 @@ export class LLMService {
    *
    * @example
    * ```typescript
-   * await this.llmService.saveUserApiKey(userId, IntegrationProvider.OPENAI, 'sk-...');
+   * await this.llmService.saveUserApiKey(userId, OAuthProvider.OPENAI, 'sk-...');
    * ```
    */
   async saveUserApiKey(
     userId: string,
-    provider: IntegrationProvider,
+    provider: OAuthProvider,
     apiKey: string,
   ): Promise<UserApiKey> {
     this.logger.log(`Saving API key for user ${userId} with provider ${provider}`);
@@ -105,7 +105,7 @@ export class LLMService {
    * @param userId - User identifier
    * @param provider - LLM provider
    */
-  async deleteUserApiKey(userId: string, provider: IntegrationProvider): Promise<void> {
+  async deleteUserApiKey(userId: string, provider: OAuthProvider): Promise<void> {
     this.logger.log(`Deleting API key for user ${userId} with provider ${provider}`);
 
     await this.userApiKeyRepository.delete({ userId, provider });
@@ -117,7 +117,7 @@ export class LLMService {
    * @param userId - User identifier
    * @returns Array of configured LLM providers
    */
-  async getUserLLMProviders(userId: string): Promise<IntegrationProvider[]> {
+  async getUserLLMProviders(userId: string): Promise<OAuthProvider[]> {
     const supportedProviders = this.providerFactory.getSupportedProviders();
 
     const keys = await this.userApiKeyRepository.find({
@@ -138,7 +138,7 @@ export class LLMService {
    * @returns Decrypted API key
    * @throws {NotFoundException} If API key not found
    */
-  private async getUserApiKey(userId: string, provider: IntegrationProvider): Promise<string> {
+  private async getUserApiKey(userId: string, provider: OAuthProvider): Promise<string> {
     const userApiKey = await this.userApiKeyRepository.findOne({
       where: { userId, provider },
     });

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserApiKey } from '../entities/user-api-keys.entity';
-import { IntegrationProvider } from '../../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../../oauth';
 
 /**
  * Service for managing user API keys for third-party services.
@@ -20,7 +20,7 @@ export class UserApiKeyService {
   /**
    * Save or update an API key for a user and provider
    */
-  async saveApiKey(userId: string, provider: IntegrationProvider, apiKey: string): Promise<void> {
+  async saveApiKey(userId: string, provider: OAuthProvider, apiKey: string): Promise<void> {
     const existing = await this.apiKeyRepository.findOne({
       where: { userId, provider },
     });
@@ -47,7 +47,7 @@ export class UserApiKeyService {
   /**
    * Get an API key for a user and provider
    */
-  async getApiKey(userId: string, provider: IntegrationProvider): Promise<string | null> {
+  async getApiKey(userId: string, provider: OAuthProvider): Promise<string | null> {
     const key = await this.apiKeyRepository.findOne({
       where: { userId, provider, isValid: true },
     });
@@ -58,7 +58,7 @@ export class UserApiKeyService {
   /**
    * Mark an API key as invalid
    */
-  async invalidateApiKey(userId: string, provider: IntegrationProvider): Promise<void> {
+  async invalidateApiKey(userId: string, provider: OAuthProvider): Promise<void> {
     await this.apiKeyRepository.update({ userId, provider }, { isValid: false });
     this.logger.log(`Invalidated ${provider} API key for user ${userId}`);
   }
@@ -66,7 +66,7 @@ export class UserApiKeyService {
   /**
    * Delete an API key
    */
-  async deleteApiKey(userId: string, provider: IntegrationProvider): Promise<void> {
+  async deleteApiKey(userId: string, provider: OAuthProvider): Promise<void> {
     await this.apiKeyRepository.delete({ userId, provider });
     this.logger.log(`Deleted ${provider} API key for user ${userId}`);
   }
@@ -74,7 +74,7 @@ export class UserApiKeyService {
   /**
    * Check if a user has a valid API key for a provider
    */
-  async hasValidApiKey(userId: string, provider: IntegrationProvider): Promise<boolean> {
+  async hasValidApiKey(userId: string, provider: OAuthProvider): Promise<boolean> {
     const key = await this.getApiKey(userId, provider);
     return key !== null;
   }

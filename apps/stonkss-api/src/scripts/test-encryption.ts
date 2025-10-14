@@ -2,8 +2,8 @@
 import { DataSource } from 'typeorm';
 import { getDataSourceConfig } from '../config/database.config';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
-import { IntegrationProvider } from '../integrations/enums/integration-provider.enum';
 import { randomBytes } from 'crypto';
+import { OAuthProvider } from '../oauth';
 
 /**
  * Test Encryption End-to-End
@@ -57,7 +57,7 @@ async function testEncryption(): Promise<void> {
 
     const apiKey = repository.create({
       userId: TEST_USER_ID,
-      provider: IntegrationProvider.FINNHUB,
+      provider: OAuthProvider.FINNHUB,
       apiKey: TEST_API_KEY,
       isValid: true,
     });

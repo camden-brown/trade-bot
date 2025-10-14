@@ -3,13 +3,13 @@
  * These interfaces provide a provider-agnostic abstraction layer for API key management.
  */
 
-import { IntegrationProvider } from '../../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../../oauth';
 
 /**
  * Configuration for LLM provider
  */
 export interface LLMProviderConfig {
-  provider: IntegrationProvider;
+  provider: OAuthProvider;
   apiKey: string;
   baseUrl?: string;
   defaultModel?: string;

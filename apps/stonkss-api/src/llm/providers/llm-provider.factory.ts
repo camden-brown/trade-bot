@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { HttpService } from '@nestjs/axios';
-import { IntegrationProvider } from '../../integrations/enums/integration-provider.enum';
+import { OAuthProvider } from '../../oauth/enums/oauth-provider.enum';
 import { BaseLLMProvider } from './base-llm.provider';
 import { LLMProviderConfig } from '../interfaces/llm.interface';
 import { OpenAIProvider } from './openai.provider';
@@ -9,18 +9,18 @@ import { OpenAIProvider } from './openai.provider';
  * Factory service for creating LLM provider instances.
  *
  * This service handles the instantiation of provider-specific implementations
- * based on the IntegrationProvider enum value.
+ * based on the OAuthProvider enum value.
  *
  * @remarks
  * Adding a new LLM provider:
  * 1. Create provider class extending BaseLLMProvider
- * 2. Add provider enum value to IntegrationProvider
+ * 2. Add provider enum value to OAuthProvider
  * 3. Add case in createProvider() switch statement
  *
  * @example
  * ```typescript
  * const provider = this.providerFactory.createProvider({
- *   provider: IntegrationProvider.OPENAI,
+ *   provider: OAuthProvider.OPENAI,
  *   apiKey: 'sk-...',
  *   defaultModel: 'gpt-4o-mini',
  * });
@@ -43,16 +43,16 @@ export class LLMProviderFactory {
     this.logger.log(`Creating LLM provider: ${config.provider}`);
 
     switch (config.provider) {
-      case IntegrationProvider.OPENAI:
+      case OAuthProvider.OPENAI:
         return new OpenAIProvider(config, this.httpService);
 
-      case IntegrationProvider.ANTHROPIC:
+      case OAuthProvider.ANTHROPIC:
         throw new Error('Anthropic provider not yet implemented');
 
-      case IntegrationProvider.GROK:
+      case OAuthProvider.GROK:
         throw new Error('Grok provider not yet implemented');
 
-      case IntegrationProvider.GOOGLE:
+      case OAuthProvider.GOOGLE:
         throw new Error('Google Gemini provider not yet implemented');
 
       default:
@@ -65,12 +65,12 @@ export class LLMProviderFactory {
    *
    * @returns Array of supported provider enum values
    */
-  getSupportedProviders(): IntegrationProvider[] {
+  getSupportedProviders(): OAuthProvider[] {
     return [
-      IntegrationProvider.OPENAI,
-      // IntegrationProvider.ANTHROPIC, // Coming soon
-      // IntegrationProvider.GROK, // Coming soon
-      // IntegrationProvider.GOOGLE, // Coming soon
+      OAuthProvider.OPENAI,
+      // OAuthProvider.ANTHROPIC, // Coming soon
+      // OAuthProvider.GROK, // Coming soon
+      // OAuthProvider.GOOGLE, // Coming soon
     ];
   }
 }

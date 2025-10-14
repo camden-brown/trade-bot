@@ -111,7 +111,7 @@ Create `src/discord/discord.resolver.ts`:
 ```graphql
 type Mutation {
   saveDiscordBot(userId: ID!, botToken: String!, clientId: String!): Boolean
-  saveUserApiKey(userId: ID!, provider: IntegrationProvider!, apiKey: String!): Boolean
+  saveUserApiKey(userId: ID!, provider: OauthProvider!, apiKey: String!): Boolean
   activateBot(userId: ID!): Boolean
   deactivateBot(userId: ID!): Boolean
 }
