@@ -1,4 +1,61 @@
-import { ObjectType, Field, Float, Int } from '@nestjs/graphql';
+import { ObjectType, Field, Float, Int, registerEnumType } from '@nestjs/graphql';
+import {
+  OrderType,
+  OrderSide,
+  PeriodType,
+  FrequencyType,
+  MarketIndex,
+  MoverDirection,
+  MoverChange,
+  ContractType,
+  OptionRange,
+} from './enums/schwab.enum';
+
+// Register enums for GraphQL
+registerEnumType(OrderType, {
+  name: 'OrderType',
+  description: 'Order type for placing trades',
+});
+
+registerEnumType(OrderSide, {
+  name: 'OrderSide',
+  description: 'Order side (buy or sell)',
+});
+
+registerEnumType(PeriodType, {
+  name: 'PeriodType',
+  description: 'Period type for price history',
+});
+
+registerEnumType(FrequencyType, {
+  name: 'FrequencyType',
+  description: 'Frequency type for price history candles',
+});
+
+registerEnumType(MarketIndex, {
+  name: 'MarketIndex',
+  description: 'Market index for movers',
+});
+
+registerEnumType(MoverDirection, {
+  name: 'MoverDirection',
+  description: 'Direction for market movers (up or down)',
+});
+
+registerEnumType(MoverChange, {
+  name: 'MoverChange',
+  description: 'Change type for market movers (value or percent)',
+});
+
+registerEnumType(ContractType, {
+  name: 'ContractType',
+  description: 'Option contract type',
+});
+
+registerEnumType(OptionRange, {
+  name: 'OptionRange',
+  description: 'Option range filter',
+});
 
 @ObjectType()
 export class SchwabBalanceType {
