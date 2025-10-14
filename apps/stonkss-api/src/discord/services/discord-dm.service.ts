@@ -131,7 +131,7 @@ export class DiscordDMService {
     await dmChannel.send(
       `❌ **No broker integrations found**\n\n` +
         `To use the \`!${commandName}\` command, please authenticate with a broker using the GraphQL API first.\n\n` +
-        `_Supported brokers: Schwab, Kraken, Coinbase, Interactive Brokers_`,
+        `_Supported brokers: Schwab`,
     );
   }
 
@@ -285,14 +285,19 @@ export class DiscordDMService {
       }
     }
 
-    const response = sections.length > 0
-      ? `📈 **Current Positions**\\n\\n${sections.join('\\n')}`
-      : '📈 **Current Positions**\\n\\n_No open positions found across all accounts_';
+    const response =
+      sections.length > 0
+        ? `📈 **Current Positions**\\n\\n${sections.join('\\n')}`
+        : '📈 **Current Positions**\\n\\n_No open positions found across all accounts_';
 
     await dmChannel.send(response);
   }
 
-  private buildPositionsSection(provider: BrokerProvider, accountNumber: string, positions: BrokerPosition[]): string {
+  private buildPositionsSection(
+    provider: BrokerProvider,
+    accountNumber: string,
+    positions: BrokerPosition[],
+  ): string {
     let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\\n`;
 
     for (const position of positions) {
@@ -340,14 +345,19 @@ export class DiscordDMService {
       }
     }
 
-    const response = sections.length > 0
-      ? `📋 **Recent Orders**\\n\\n${sections.join('\\n')}`
-      : '📋 **Recent Orders**\\n\\n_No recent orders found across all accounts_';
+    const response =
+      sections.length > 0
+        ? `📋 **Recent Orders**\\n\\n${sections.join('\\n')}`
+        : '📋 **Recent Orders**\\n\\n_No recent orders found across all accounts_';
 
     await dmChannel.send(response);
   }
 
-  private buildOrdersSection(provider: BrokerProvider, accountNumber: string, orders: BrokerOrder[]): string {
+  private buildOrdersSection(
+    provider: BrokerProvider,
+    accountNumber: string,
+    orders: BrokerOrder[],
+  ): string {
     let section = `**${this.formatProviderName(provider)} - ${accountNumber}**\\n`;
 
     for (const order of orders.slice(0, 5)) {
