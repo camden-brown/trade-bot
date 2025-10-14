@@ -35,81 +35,6 @@ type SchwabOptionUnderlyingType {
   change: Float!
 }
 
-type UserApiKeyType {
-  id: String!
-  userId: String!
-  provider: OAuthProvider!
-  isValid: Boolean!
-  lastValidatedAt: DateTime
-  createdAt: DateTime!
-  updatedAt: DateTime!
-}
-
-"""Supported OAuth and API key providers"""
-enum OAuthProvider {
-  SCHWAB
-  FINNHUB
-  OPENAI
-  ANTHROPIC
-  GROK
-  GOOGLE
-}
-
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
-
-type ApiKeyValidationResult {
-  provider: OAuthProvider!
-  isValid: Boolean!
-  message: String
-}
-
-type ScannerExecutionResultType {
-  scannerId: String!
-  scannerName: String!
-  success: Boolean!
-  symbolsAnalyzed: Int!
-  duration: Float!
-  error: String
-}
-
-type ScannerSummaryType {
-  successful: Int!
-  failed: Int!
-  totalDuration: Float!
-}
-
-type OrchestrationResultType {
-  executionTime: DateTime!
-  totalScanners: Int!
-  scannersExecuted: Int!
-  results: [ScannerExecutionResultType!]!
-  summary: ScannerSummaryType!
-}
-
-type ScannerSchedulePreviewType {
-  scannerId: String!
-  scannerName: String!
-  cronExpression: String!
-  strategyName: String
-  nextRuns: [DateTime!]
-  error: String
-}
-
-type ExecuteScannerResponseType {
-  success: Boolean!
-  message: String!
-  result: OrchestrationResultType!
-}
-
-type GetScheduleResponseType {
-  success: Boolean!
-  nextHours: Int!
-  scanners: [ScannerSchedulePreviewType!]!
-}
-
 type BrokerBalanceType {
   cash: Float!
   margin: Float
@@ -174,6 +99,11 @@ enum OrderSide {
   SELL
 }
 
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
 type BrokerQuoteType {
   symbol: String!
   bidPrice: Float
@@ -212,20 +142,81 @@ type BrokerHistoricalDataType {
   provider: BrokerProvider!
 }
 
+type UserApiKeyType {
+  id: String!
+  userId: String!
+  provider: OAuthProvider!
+  isValid: Boolean!
+  lastValidatedAt: DateTime
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+"""Supported OAuth and API key providers"""
+enum OAuthProvider {
+  SCHWAB
+  FINNHUB
+  OPENAI
+  ANTHROPIC
+  GROK
+  GOOGLE
+}
+
+type ApiKeyValidationResult {
+  provider: OAuthProvider!
+  isValid: Boolean!
+  message: String
+}
+
+type ScannerExecutionResultType {
+  scannerId: String!
+  scannerName: String!
+  success: Boolean!
+  symbolsAnalyzed: Int!
+  duration: Float!
+  error: String
+}
+
+type ScannerSummaryType {
+  successful: Int!
+  failed: Int!
+  totalDuration: Float!
+}
+
+type OrchestrationResultType {
+  executionTime: DateTime!
+  totalScanners: Int!
+  scannersExecuted: Int!
+  results: [ScannerExecutionResultType!]!
+  summary: ScannerSummaryType!
+}
+
+type ScannerSchedulePreviewType {
+  scannerId: String!
+  scannerName: String!
+  cronExpression: String!
+  strategyName: String
+  nextRuns: [DateTime!]
+  error: String
+}
+
+type ExecuteScannerResponseType {
+  success: Boolean!
+  message: String!
+  result: OrchestrationResultType!
+}
+
+type GetScheduleResponseType {
+  success: Boolean!
+  nextHours: Int!
+  scanners: [ScannerSchedulePreviewType!]!
+}
+
 type Query {
   users: [UserType!]!
   user(id: String!): UserType
   getSchwabAuthUrl: SchwabAuthUrlType!
   isSchwabAuthenticated(userId: String!): Boolean!
-
-  """Get list of all supported LLM providers"""
-  supportedLLMProviders: [String!]!
-
-  """Get user's configured LLM providers"""
-  userLLMProviders(userId: String!): [String!]!
-
-  """Get preview of upcoming scanner executions for the next N hours"""
-  scannerSchedule(hours: Int = 24): GetScheduleResponseType!
 
   """Get list of all supported broker providers"""
   supportedBrokerProviders: [String!]!
@@ -253,6 +244,15 @@ type Query {
 
   """Get historical price data (candlesticks/OHLCV) for a symbol"""
   brokerHistoricalData(userId: String!, provider: String!, symbol: String!, periodType: String, period: Float, frequencyType: String, frequency: Float, startDate: String, endDate: String): BrokerHistoricalDataType!
+
+  """Get list of all supported LLM providers"""
+  supportedLLMProviders: [String!]!
+
+  """Get user's configured LLM providers"""
+  userLLMProviders(userId: String!): [String!]!
+
+  """Get preview of upcoming scanner executions for the next N hours"""
+  scannerSchedule(hours: Int = 24): GetScheduleResponseType!
 }
 
 type Mutation {
@@ -261,6 +261,9 @@ type Mutation {
   deleteUser(id: String!): Boolean!
   exchangeSchwabCodeForToken(userId: String!, code: String!, codeVerifier: String!): String!
   logoutSchwab(userId: String!): String!
+
+  """Place an order through a specific broker"""
+  placeBrokerOrder(input: PlaceOrderInput!): BrokerOrderType!
 
   """Save or update a user's LLM API key (encrypted at rest)"""
   saveLLMApiKey(input: SaveLLMApiKeyInput!): UserApiKeyType!
@@ -280,9 +283,6 @@ type Mutation {
   Test scanner execution at a specific time to see which scanners would run
   """
   executeScannersAt(time: String!): ExecuteScannerResponseType!
-
-  """Place an order through a specific broker"""
-  placeBrokerOrder(input: PlaceOrderInput!): BrokerOrderType!
 }
 
 input CreateUserInput {
@@ -295,6 +295,17 @@ input UpdateUserInput {
   firstName: String
   lastName: String
   isActive: Boolean
+}
+
+input PlaceOrderInput {
+  userId: String!
+  provider: String!
+  accountNumber: String!
+  symbol: String!
+  quantity: Float!
+  price: Float
+  type: String!
+  side: String!
 }
 
 input SaveLLMApiKeyInput {
@@ -311,15 +322,4 @@ input ValidateApiKeyInput {
 input ExecuteScannerInput {
   """Optional ISO 8601 timestamp to test execution at a specific time"""
   targetTime: String
-}
-
-input PlaceOrderInput {
-  userId: String!
-  provider: String!
-  accountNumber: String!
-  symbol: String!
-  quantity: Float!
-  price: Float
-  type: String!
-  side: String!
 }
