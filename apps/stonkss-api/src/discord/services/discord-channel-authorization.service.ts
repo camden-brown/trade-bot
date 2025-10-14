@@ -193,46 +193,17 @@ export class DiscordChannelAuthorizationService {
       return;
     }
 
-    if (args.length === 0) {
-      await message.reply(
-        '❌ Please specify a channel ID, "list", or "clear".\n' +
-          'Usage:\n' +
-          '• `!authchannel <channel_id>` - Authorize a channel\n' +
-          '• `!authchannel list` - List authorized channels\n' +
-          '• `!authchannel clear` - Remove all channel restrictions',
-      );
-      return;
-    }
-
-    const subCommand = args[0].toLowerCase();
+    const subCommand = args.length > 0 ? args[0].toLowerCase() : null;
 
     try {
       if (subCommand === 'list') {
-        const channels = await this.getAuthorizedChannels(userId);
-        if (!channels || channels.length === 0) {
-          await message.reply('✅ Bot can respond in **all channels** (no restrictions set).');
-        } else {
-          const channelList = channels.map((id) => `• <#${id}>`).join('\n');
-          await message.reply(`🔒 **Authorized Channels:**\n${channelList}`);
-        }
+        await this.handleListChannels(message, userId);
       } else if (subCommand === 'clear') {
-        const success = await this.clearAuthorizedChannels(userId);
-        if (success) {
-          await message.reply(
-            '✅ Channel restrictions cleared. Bot will now respond in **all channels**.',
-          );
-        } else {
-          await message.reply('❌ Failed to clear channel restrictions.');
-        }
+        await this.handleClearChannels(message, userId);
+      } else if (subCommand) {
+        await this.handleAuthorizeSpecificChannel(message, userId, subCommand);
       } else {
-        // Treat as channel ID
-        const channelId = args[0];
-        const success = await this.authorizeChannel(userId, channelId);
-        if (success) {
-          await message.reply(`✅ Channel <#${channelId}> authorized for bot responses.`);
-        } else {
-          await message.reply(`❌ Failed to authorize channel.`);
-        }
+        await this.handleAuthorizeCurrentChannel(message, userId);
       }
     } catch (error) {
       const errorMsg = error instanceof Error ? error.message : 'Failed to process command';
@@ -241,9 +212,83 @@ export class DiscordChannelAuthorizationService {
   }
 
   /**
+   * Authorize the current channel where the command was sent
+   */
+  private async handleAuthorizeCurrentChannel(message: Message, userId: string): Promise<void> {
+    const channelId = message.channelId;
+    const success = await this.authorizeChannel(userId, channelId);
+
+    if (success) {
+      await message.reply(
+        `✅ This channel (<#${channelId}>) is now authorized for bot responses.\n` +
+          `💡 Use \`!authchannel list\` to see all authorized channels.`,
+      );
+    } else {
+      await message.reply(`❌ Failed to authorize this channel.`);
+    }
+  }
+
+  /**
+   * Authorize a specific channel by ID
+   */
+  private async handleAuthorizeSpecificChannel(
+    message: Message,
+    userId: string,
+    channelId: string,
+  ): Promise<void> {
+    const success = await this.authorizeChannel(userId, channelId);
+
+    if (success) {
+      await message.reply(
+        `✅ Channel <#${channelId}> authorized for bot responses.\n` +
+          `💡 Use \`!authchannel list\` to see all authorized channels.`,
+      );
+    } else {
+      await message.reply(`❌ Failed to authorize channel.`);
+    }
+  }
+
+  /**
+   * List all authorized channels
+   */
+  private async handleListChannels(message: Message, userId: string): Promise<void> {
+    const channels = await this.getAuthorizedChannels(userId);
+
+    if (!channels || channels.length === 0) {
+      await message.reply(
+        '✅ Bot can respond in **all channels** (no restrictions set).\n' +
+          `💡 Use \`!authchannel\` in a channel to restrict bot responses to that channel.`,
+      );
+    } else {
+      const channelList = channels.map((id) => `• <#${id}>`).join('\n');
+      await message.reply(
+        `🔒 **Authorized Channels:**\n${channelList}\n\n` +
+          `💡 Use \`!authchannel\` to add the current channel.\n` +
+          `💡 Use \`!deauthchannel <channel_id>\` to remove a channel.\n` +
+          `💡 Use \`!authchannel clear\` to allow all channels.`,
+      );
+    }
+  }
+
+  /**
+   * Clear all channel restrictions
+   */
+  private async handleClearChannels(message: Message, userId: string): Promise<void> {
+    const success = await this.clearAuthorizedChannels(userId);
+
+    if (success) {
+      await message.reply(
+        '✅ Channel restrictions cleared. Bot will now respond in **all channels**.',
+      );
+    } else {
+      await message.reply('❌ Failed to clear channel restrictions.');
+    }
+  }
+
+  /**
    * Handle channel deauthorization command
    * @param message - Discord message
-   * @param args - Command arguments (channel ID)
+   * @param args - Command arguments (channel ID, or empty for current channel)
    * @param userId - Bot owner's user ID
    * @param isOwner - Whether the user is the bot owner (checked externally)
    */
@@ -258,17 +303,17 @@ export class DiscordChannelAuthorizationService {
       return;
     }
 
-    if (args.length === 0) {
-      await message.reply('❌ Please specify a channel ID.\nUsage: `!deauthchannel <channel_id>`');
-      return;
-    }
-
-    const channelId = args[0];
+    const channelId = args.length > 0 ? args[0] : message.channelId;
 
     try {
       const success = await this.deauthorizeChannel(userId, channelId);
       if (success) {
-        await message.reply(`✅ Channel <#${channelId}> removed from authorized list.`);
+        const isCurrentChannel = channelId === message.channelId;
+        const channelMention = isCurrentChannel ? 'This channel' : `Channel <#${channelId}>`;
+        await message.reply(
+          `✅ ${channelMention} removed from authorized list.\n` +
+            `💡 Use \`!authchannel list\` to see remaining authorized channels.`,
+        );
       } else {
         await message.reply(`❌ Failed to remove channel authorization.`);
       }

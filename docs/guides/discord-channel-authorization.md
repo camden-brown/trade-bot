@@ -25,7 +25,21 @@ Once you authorize specific channels, the bot will **only respond in those chann
 
 ## Commands
 
-### Authorize a Channel
+### Authorize the Current Channel (Easiest)
+
+Simply use `!authchannel` in the channel you want to authorize:
+
+```
+!authchannel
+```
+
+**Response:**
+```
+✅ This channel (<#123456789012345678>) is now authorized for bot responses.
+💡 Use `!authchannel list` to see all authorized channels.
+```
+
+### Authorize a Specific Channel by ID
 
 ```
 !authchannel <channel_id>
@@ -39,6 +53,7 @@ Once you authorize specific channels, the bot will **only respond in those chann
 **Response:**
 ```
 ✅ Channel <#123456789012345678> authorized for bot responses.
+💡 Use `!authchannel list` to see all authorized channels.
 ```
 
 ### List Authorized Channels
@@ -52,11 +67,16 @@ Once you authorize specific channels, the bot will **only respond in those chann
 🔒 **Authorized Channels:**
 • <#123456789012345678>
 • <#987654321098765432>
+
+💡 Use `!authchannel` to add the current channel.
+💡 Use `!deauthchannel <channel_id>` to remove a channel.
+💡 Use `!authchannel clear` to allow all channels.
 ```
 
 **Response (no restrictions):**
 ```
 ✅ Bot can respond in **all channels** (no restrictions set).
+💡 Use `!authchannel` in a channel to restrict bot responses to that channel.
 ```
 
 ### Remove All Restrictions
@@ -70,7 +90,21 @@ Once you authorize specific channels, the bot will **only respond in those chann
 ✅ Channel restrictions cleared. Bot will now respond in **all channels**.
 ```
 
-### Remove a Specific Channel
+### Remove Current Channel Authorization (Easiest)
+
+Simply use `!deauthchannel` in the channel you want to deauthorize:
+
+```
+!deauthchannel
+```
+
+**Response:**
+```
+✅ This channel removed from authorized list.
+💡 Use `!authchannel list` to see remaining authorized channels.
+```
+
+### Remove a Specific Channel by ID
 
 ```
 !deauthchannel <channel_id>
@@ -84,56 +118,68 @@ Once you authorize specific channels, the bot will **only respond in those chann
 **Response:**
 ```
 ✅ Channel <#123456789012345678> removed from authorized list.
+💡 Use `!authchannel list` to see remaining authorized channels.
 ```
 
-## Getting Channel IDs
+## Getting Channel IDs (Optional)
+
+**Note:** You usually don't need channel IDs anymore! Just use `!authchannel` in the channel itself.
+
+If you do need to authorize a channel you're not currently in:
 
 ### Method 1: Enable Developer Mode
 
 1. Open Discord Settings → Advanced
 2. Enable "Developer Mode"
 3. Right-click any channel → "Copy ID"
-
-### Method 2: Use the Current Channel
-
-When you run `!authchannel` command in a channel, you can use that channel's ID. To get it:
-
-1. Right-click the channel name in the sidebar
-2. Select "Copy ID"
-3. Paste it into the command
+4. Use: `!authchannel <paste_id_here>`
 
 ## Use Cases
 
-### Example 1: Dedicated Bot Channel
+### Example 1: Dedicated Bot Channel (Easiest)
 
 ```
-# Create a #bot-commands channel in your server
-# Get the channel ID (right-click → Copy ID)
-!authchannel 123456789012345678
+# Go to your #bot-commands channel and simply type:
+!authchannel
 
-# Now the bot only responds in #bot-commands
+# Done! The bot now only responds in #bot-commands
 ```
 
 ### Example 2: Multiple Trading Channels
 
 ```
-# Authorize multiple channels for different trading strategies
-!authchannel 111111111111111111  # #day-trading
-!authchannel 222222222222222222  # #swing-trading
-!authchannel 333333333333333333  # #options
+# Navigate to each channel and authorize it:
+# In #day-trading:
+!authchannel
 
-# List to verify
+# In #swing-trading:
+!authchannel
+
+# In #options:
+!authchannel
+
+# List to verify from any channel:
 !authchannel list
 ```
 
 ### Example 3: Temporary Restriction
 
 ```
-# Restrict to one channel during testing
-!authchannel 123456789012345678
+# In #testing channel, restrict bot to just this channel:
+!authchannel
 
-# Later, open it back up to all channels
+# Later, from anywhere, open it back up to all channels:
 !authchannel clear
+```
+
+### Example 4: Using Channel IDs (Advanced)
+
+If you need to authorize channels you're not currently in:
+
+```
+# Get channel IDs via Developer Mode
+!authchannel 111111111111111111  # Authorize #day-trading
+!authchannel 222222222222222222  # Authorize #swing-trading
 ```
 
 ## Architecture

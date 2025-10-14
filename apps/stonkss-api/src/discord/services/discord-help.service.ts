@@ -76,10 +76,12 @@ export class DiscordHelpService {
 • \`!authorize @user [reason]\` - Grant bot access to a user
 • \`!revoke @user\` - Remove bot access from a user
 • \`!authorized\` - List all authorized users
-• \`!authchannel <channel_id>\` - Authorize a channel for bot responses
+• \`!authchannel\` - Authorize current channel for bot responses
+• \`!authchannel <channel_id>\` - Authorize specific channel
 • \`!authchannel list\` - List authorized channels
 • \`!authchannel clear\` - Remove all channel restrictions
-• \`!deauthchannel <channel_id>\` - Remove channel authorization`;
+• \`!deauthchannel\` - Remove current channel authorization
+• \`!deauthchannel <channel_id>\` - Remove specific channel authorization`;
   }
 
   /**
