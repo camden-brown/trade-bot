@@ -69,16 +69,16 @@ src/{feature}/
 
 ### Migration Workflow
 
-- **Auto-Generation**: `npm run migration:generate MigrationName` - Automatically generates migration by comparing entity definitions to database schema (requires active DB connection)
-- **Manual Creation**: `npm run migration:create MigrationName` - Creates empty migration template with unique timestamp for manual implementation (no DB needed)
+- **Auto-Generation**: `npm run migration:generate -- --args.name=MigrationName` - Automatically generates migration by comparing entity definitions to database schema (requires active DB connection)
+- **Manual Creation**: `npm run migration:create -- --args.name=MigrationName` - Creates empty migration template for manual implementation (no DB needed)
 - **Execution**: `npm run migration:run` - Runs all pending migrations
 - **Rollback**: `npm run migration:revert` - Reverts the last executed migration
-- **Naming**: Automatically timestamp-prefixed (e.g., `1699123456789-CreateUsersTable.ts`) - script handles timestamp generation
+- **Naming**: Automatically timestamp-prefixed (e.g., `1699123456789-CreateUsersTable.ts`) - TypeORM CLI generates unique millisecond timestamps automatically
 - **TypeORM API Preferred**: Always prefer TypeORM's `Table`, `TableColumn`, `TableForeignKey`, `TableIndex` classes over raw SQL queries
 - **No Raw SQL**: Avoid `queryRunner.query()` with raw SQL strings - use TypeORM's programmatic API methods like `createTable()`, `createForeignKey()`, `createIndex()`, etc.
 - **Dynamic Constraint Discovery**: When dropping constraints/indexes in `down()` methods, use `queryRunner.getTable()` to get metadata and find constraints/indexes by characteristics (column names) rather than hard-coded names
 - **Reversible Migrations**: All migrations must have proper `down()` methods that can cleanly rollback changes
-- **Script Location**: `apps/stonkss-api/scripts/create-migration.sh` - Unified script handling both create and generate modes with automatic unique timestamp generation
+- **NX Integration**: Migration commands are configured as NX targets in `apps/stonkss-api/project.json` and called via npm scripts in root `package.json`
 
 ## Development Workflow
 
