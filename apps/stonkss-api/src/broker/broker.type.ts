@@ -1,12 +1,6 @@
 import { ObjectType, Field, Float, registerEnumType } from '@nestjs/graphql';
 import { BrokerProvider } from './enums/broker-provider.enum';
-import {
-  OrderSide,
-  OrderType,
-  OrderStatus,
-  PeriodType,
-  FrequencyType,
-} from './interfaces/broker.interface';
+import { OrderSide, OrderType, OrderStatus } from './interfaces/broker.interface';
 
 /**
  * Register enums for GraphQL
@@ -29,16 +23,6 @@ registerEnumType(OrderType, {
 registerEnumType(OrderStatus, {
   name: 'OrderStatus',
   description: 'Order status',
-});
-
-registerEnumType(PeriodType, {
-  name: 'PeriodType',
-  description: 'Time period for historical data (day, week, month, year, ytd)',
-});
-
-registerEnumType(FrequencyType, {
-  name: 'FrequencyType',
-  description: 'Candle frequency/interval (minute, hour, daily, weekly, monthly)',
 });
 
 /**
@@ -174,48 +158,6 @@ export class BrokerPositionType {
 
   @Field(() => Float)
   unrealizedPnLPercent!: number;
-
-  @Field(() => BrokerProvider)
-  provider!: BrokerProvider;
-}
-
-/**
- * GraphQL type for a single candlestick/OHLCV bar
- */
-@ObjectType()
-export class BrokerCandleType {
-  @Field(() => Float)
-  open!: number;
-
-  @Field(() => Float)
-  high!: number;
-
-  @Field(() => Float)
-  low!: number;
-
-  @Field(() => Float)
-  close!: number;
-
-  @Field(() => Float)
-  volume!: number;
-
-  @Field()
-  timestamp!: Date;
-}
-
-/**
- * GraphQL type for historical price data response
- */
-@ObjectType()
-export class BrokerHistoricalDataType {
-  @Field()
-  symbol!: string;
-
-  @Field(() => [BrokerCandleType])
-  candles!: BrokerCandleType[];
-
-  @Field()
-  isEmpty!: boolean;
 
   @Field(() => BrokerProvider)
   provider!: BrokerProvider;

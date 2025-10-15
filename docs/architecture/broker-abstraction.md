@@ -1,26 +1,54 @@
 # Broker Abstraction Layer
 
+> **⚠️ Architecture Update**: This document describes the **generic broker interface**. For a complete understanding of when to use generic vs provider-specific implementations, see [Broker Hybrid Approach](./broker-hybrid-approach.md).
+
 ## Overview
 
-The Broker Abstraction Layer provides a unified interface for interacting with multiple broker providers (Schwab, Kraken, Coinbase, etc.) through a single, consistent GraphQL API.
+The Broker Abstraction Layer provides a unified interface for **common, universal operations** across multiple broker providers (Schwab, Alpaca, etc.) through a single, consistent GraphQL API.
+
+**Key Principle**: The generic interface handles operations that are truly universal. Provider-specific features (like historical data) are implemented in dedicated provider resolvers.
 
 ## Architecture
 
+### Generic Interface (This Document)
+
 ```
 ┌───────────────────────────────────────────────────────────────┐
-│                     Broker Module                              │
+│                  Generic Broker Operations                     │
 ├───────────────────────────────────────────────────────────────┤
-│  BrokerResolver (GraphQL API)                                  │
+│  BrokerResolver (Unified GraphQL API)                          │
 │    ↓                                                           │
 │  BrokerServiceFactory (Provider Router)                        │
 │    ↓                                                           │
 │  IBrokerService (Generic Interface)                            │
+│    • getAccounts, getAccount                                   │
+│    • getPositions, placeOrder, getOrders                       │
+│    • getQuote, getQuotes                                       │
+│    • isAuthenticated                                           │
 │    ↓                                                           │
-│  ┌──────────────┬──────────────┬─────────────┬──────────────┐ │
-│  │ Schwab      │ Kraken       │ Coinbase    │ Robinhood    │ │
-│  │ Adapter     │ Adapter      │ Adapter     │ Adapter      │ │
-│  │             │ (Coming)     │ (Coming)    │ (Coming)     │ │
-│  └──────────────┴──────────────┴─────────────┴──────────────┘ │
+│  ┌──────────────┬──────────────┬─────────────────────────────┐│
+│  │ Alpaca      │ Schwab       │ Other Providers              ││
+│  │ Adapter     │ Adapter      │ (Implement IBrokerService)   ││
+│  └──────────────┴──────────────┴─────────────────────────────┘│
+└───────────────────────────────────────────────────────────────┘
+```
+
+### Provider-Specific Operations (See Hybrid Approach Doc)
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│              Provider-Specific Operations                      │
+├───────────────────────────────────────────────────────────────┤
+│  AlpacaHistoricalDataResolver                                  │
+│    • alpacaHistoricalData(timeframe: "1Day")                   │
+│    • alpacaRecentData(barCount: 100)                           │
+│    ↓                                                           │
+│  AlpacaApiService                                              │
+├───────────────────────────────────────────────────────────────┤
+│  SchwabHistoricalDataResolver (Future)                         │
+│    • schwabHistoricalData(periodType: "day")                   │
+│    ↓                                                           │
+│  SchwabApiService                                              │
 └───────────────────────────────────────────────────────────────┘
 ```
 
@@ -405,15 +433,63 @@ Place an order through a broker.
 
 **Returns:** `BrokerOrderType`
 
+## What's NOT in the Generic Interface
+
+The following operations are **intentionally excluded** from the generic interface because they differ significantly across brokers. Use provider-specific resolvers instead:
+
+### ❌ Historical Data / Price History
+**Why excluded**: Each broker has completely different parameters and formats
+- **Alpaca**: Simple timeframe strings (`1Day`, `5Min`)
+- **Schwab**: Complex period/frequency combinations
+- **Solution**: Use `alpacaHistoricalData()`, `schwabHistoricalData()`, etc.
+
+### ❌ Advanced Order Types
+**Why excluded**: Brokers support different advanced order types
+- Trailing stops, bracket orders, OCO (One-Cancels-Other)
+- Each has different parameters and constraints
+- **Solution**: Provider-specific order methods
+
+### ❌ Broker-Specific Features
+**Why excluded**: Unique capabilities that don't translate
+- Pattern day trader status (Alpaca)
+- Margin calculations (varies by broker)
+- Options trading (different across all brokers)
+- **Solution**: Provider-specific queries/mutations
+
+### ❌ Account-Specific Details
+**Why excluded**: Account types and metadata vary wildly
+- Retirement accounts (different rules per broker)
+- Crypto wallets (exchange-specific)
+- **Solution**: Use `metadata` field in generic responses or provider-specific queries
+
+## When to Add vs When to Keep Provider-Specific
+
+### Add to Generic Interface If:
+✅ Operation exists in all brokers you support
+✅ Parameters are similar enough to normalize
+✅ Response structures can be reasonably mapped
+✅ No broker-specific edge cases
+
+### Keep Provider-Specific If:
+❌ Parameters differ significantly
+❌ Response structures are fundamentally different
+❌ Feature is unique to one broker
+❌ Normalization requires lots of optional parameters or metadata
+
+**See [Broker Hybrid Approach](./broker-hybrid-approach.md) for detailed decision matrix.**
+
 ## Related Documentation
 
-- [Schwab Integration](./schwab-integration.md)
-- [OAuth Token System](./integration-token-system.md)
-- [Trading Strategy](./trading-strategy.md)
+- **[Broker Hybrid Approach](./broker-hybrid-approach.md)** - Complete architecture guide (READ THIS FIRST)
+- [Alpaca Integration](./alpaca-integration.md) - Alpaca-specific features
+- [Schwab Integration](./schwab-integration.md) - Schwab-specific features  
+- [OAuth Token System](./integration-token-system.md) - Authentication
+- [Trading Strategy](./trading-strategy.md) - Strategy integration
 
 ## Support
 
 For implementation questions or to request new broker integrations:
 - Review existing adapters in `src/broker/adapters/`
 - Check `IBrokerService` interface in `src/broker/interfaces/broker.interface.ts`
+- Read [Broker Hybrid Approach](./broker-hybrid-approach.md) for decision guidance
 - Follow the "Adding a New Broker" guide above

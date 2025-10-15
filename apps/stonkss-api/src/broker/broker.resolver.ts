@@ -6,11 +6,9 @@ import {
   BrokerOrderType,
   BrokerQuoteType,
   BrokerPositionType,
-  BrokerHistoricalDataType,
 } from './broker.type';
 import { PlaceOrderInput } from './dto/place-order.input';
 import { BrokerProvider } from './enums/broker-provider.enum';
-import { PeriodType, FrequencyType, HistoricalDataParams } from './interfaces/broker.interface';
 
 /**
  * Unified GraphQL resolver for all broker operations.
@@ -219,68 +217,5 @@ export class BrokerResolver {
   ): Promise<boolean> {
     const brokerService = this.brokerServiceFactory.getBrokerService(provider as BrokerProvider);
     return brokerService.isAuthenticated(userId);
-  }
-
-  /**
-   * Get historical price data (candlesticks) for a symbol.
-   *
-   * @param userId - User identifier
-   * @param provider - Broker provider
-   * @param symbol - Trading symbol
-   * @param periodType - Period type (day, week, month, year, ytd)
-   * @param period - Number of periods
-   * @param frequencyType - Frequency type (minute, hour, daily, weekly, monthly)
-   * @param frequency - Frequency value (e.g., 5 for 5-minute candles)
-   * @param startDate - Start date (ISO string)
-   * @param endDate - End date (ISO string)
-   * @returns Historical candlestick data
-   */
-  @Query(() => BrokerHistoricalDataType, {
-    description: 'Get historical price data (candlesticks/OHLCV) for a symbol',
-  })
-  async brokerHistoricalData(
-    @Args('userId') userId: string,
-    @Args('provider') provider: string,
-    @Args('symbol') symbol: string,
-    @Args('periodType', { nullable: true }) periodType?: string,
-    @Args('period', { nullable: true }) period?: number,
-    @Args('frequencyType', { nullable: true }) frequencyType?: string,
-    @Args('frequency', { nullable: true }) frequency?: number,
-    @Args('startDate', { nullable: true }) startDate?: string,
-    @Args('endDate', { nullable: true }) endDate?: string,
-  ): Promise<BrokerHistoricalDataType> {
-    this.logger.log(
-      `Getting historical data for ${symbol} from provider ${provider} (user: ${userId})`,
-    );
-
-    const brokerService = this.brokerServiceFactory.getBrokerService(provider as BrokerProvider);
-
-    const params: HistoricalDataParams = {};
-
-    if (periodType) {
-      params.periodType = periodType as PeriodType;
-    }
-
-    if (period) {
-      params.period = period;
-    }
-
-    if (frequencyType) {
-      params.frequencyType = frequencyType as FrequencyType;
-    }
-
-    if (frequency) {
-      params.frequency = frequency;
-    }
-
-    if (startDate) {
-      params.startDate = new Date(startDate);
-    }
-
-    if (endDate) {
-      params.endDate = new Date(endDate);
-    }
-
-    return brokerService.getHistoricalData(userId, symbol, params);
   }
 }

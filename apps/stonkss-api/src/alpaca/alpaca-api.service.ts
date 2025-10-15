@@ -10,6 +10,9 @@ import {
   AlpacaSnapshot,
   AlpacaBarsResponse,
   AlpacaPlaceOrderParams,
+  AlpacaHistoricalBarsParams,
+  AlpacaHistoricalData,
+  AlpacaTimeframe,
 } from './interfaces/alpaca.interface';
 import {
   AlpacaCredentials,
@@ -290,6 +293,139 @@ export class AlpacaApiService {
       this.logger.error(`Failed to fetch Alpaca bars for ${symbol}`, error);
       throw error;
     }
+  }
+
+  /**
+   * Get historical bars with advanced parameters.
+   * @param userId - User identifier
+   * @param params - Historical bars parameters
+   * @returns Historical bar data
+   */
+  async getHistoricalBars(
+    userId: string,
+    params: AlpacaHistoricalBarsParams,
+  ): Promise<AlpacaBarsResponse> {
+    try {
+      const url = `${this.dataUrl}/v2/stocks/bars`;
+      const headers = await this.getHeaders(userId);
+
+      this.logger.log(`Fetching Alpaca historical bars for ${params.symbol} (${params.timeframe})`);
+
+      const queryParams: Record<string, string | number> = {
+        symbols: params.symbol,
+        timeframe: params.timeframe,
+        limit: params.limit ?? 1000,
+      };
+
+      if (params.start) queryParams.start = params.start;
+      if (params.end) queryParams.end = params.end;
+      if (params.adjustment) queryParams.adjustment = params.adjustment;
+      if (params.feed) queryParams.feed = params.feed;
+      if (params.sort) queryParams.sort = params.sort;
+
+      const response = await firstValueFrom(
+        this.httpService.get<AlpacaBarsResponse>(url, { headers, params: queryParams }),
+      );
+
+      return response.data;
+    } catch (error) {
+      this.logger.error(`Failed to fetch Alpaca historical bars for ${params.symbol}`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get historical data formatted for technical analysis (e.g., RSI calculation).
+   * Returns arrays of OHLCV data that can be directly used by indicator libraries.
+   * @param userId - User identifier
+   * @param params - Historical bars parameters
+   * @returns Formatted historical data with arrays suitable for technical indicators
+   */
+  async getHistoricalDataForAnalysis(
+    userId: string,
+    params: AlpacaHistoricalBarsParams,
+  ): Promise<AlpacaHistoricalData> {
+    try {
+      const barsResponse = await this.getHistoricalBars(userId, params);
+      const bars = barsResponse.bars[params.symbol];
+
+      if (!bars || bars.length === 0) {
+        throw new Error(`No historical data found for ${params.symbol}`);
+      }
+
+      // Transform bars into arrays for technical analysis
+      const historicalData: AlpacaHistoricalData = {
+        symbol: params.symbol,
+        timeframe: params.timeframe,
+        timestamps: bars.map((bar) => new Date(bar.t)),
+        open: bars.map((bar) => bar.o),
+        high: bars.map((bar) => bar.h),
+        low: bars.map((bar) => bar.l),
+        close: bars.map((bar) => bar.c),
+        volume: bars.map((bar) => bar.v),
+        barCount: bars.length,
+      };
+
+      this.logger.log(
+        `Transformed ${historicalData.barCount} bars for ${params.symbol} into analysis format`,
+      );
+
+      return historicalData;
+    } catch (error) {
+      this.logger.error(`Failed to get historical data for analysis: ${params.symbol}`, error);
+      throw error;
+    }
+  }
+
+  /**
+   * Get recent historical data for a symbol.
+   * Convenience method that fetches the last N bars.
+   * @param userId - User identifier
+   * @param symbol - Trading symbol
+   * @param timeframe - Bar timeframe
+   * @param barCount - Number of bars to fetch (default: 100)
+   * @returns Historical data for analysis
+   */
+  async getRecentHistoricalData(
+    userId: string,
+    symbol: string,
+    timeframe: AlpacaTimeframe,
+    barCount = 100,
+  ): Promise<AlpacaHistoricalData> {
+    return this.getHistoricalDataForAnalysis(userId, {
+      symbol,
+      timeframe,
+      limit: barCount,
+      sort: 'desc', // Get most recent first, then we'll reverse it
+    });
+  }
+
+  /**
+   * Get historical data within a specific date range.
+   * @param userId - User identifier
+   * @param symbol - Trading symbol
+   * @param timeframe - Bar timeframe
+   * @param startDate - Start date (ISO 8601 format or Date object)
+   * @param endDate - End date (ISO 8601 format or Date object)
+   * @returns Historical data for analysis
+   */
+  async getHistoricalDataByDateRange(
+    userId: string,
+    symbol: string,
+    timeframe: AlpacaTimeframe,
+    startDate: string | Date,
+    endDate: string | Date,
+  ): Promise<AlpacaHistoricalData> {
+    const start = typeof startDate === 'string' ? startDate : startDate.toISOString();
+    const end = typeof endDate === 'string' ? endDate : endDate.toISOString();
+
+    return this.getHistoricalDataForAnalysis(userId, {
+      symbol,
+      timeframe,
+      start,
+      end,
+      limit: 10000, // Maximum allowed by Alpaca
+    });
   }
 
   /**

@@ -56,6 +56,73 @@ src/{feature}/
 - **Input Types**: DTOs in `dto/` folder for mutations
 - **Auto Schema**: Generated at `schema.gql` with playground enabled
 
+### Broker Integration (Hybrid Approach)
+
+**Core Philosophy**: Generic abstraction for common operations, provider-specific implementations for complex features
+
+#### Generic Broker Interface (`IBrokerService`)
+
+**Use for operations that are truly universal across all brokers:**
+
+- ✅ Account balances (`getAccounts`, `getAccount`)
+- ✅ Basic market/limit orders (`placeOrder`)
+- ✅ Positions (`getPositions`)
+- ✅ Simple quotes (`getQuote`, `getQuotes`)
+- ✅ Order history (`getOrders`)
+- ✅ Authentication status (`isAuthenticated`)
+
+**Location**: `src/broker/interfaces/broker.interface.ts`
+**Adapters**: `src/broker/adapters/{provider}-broker.adapter.ts`
+**Resolver**: `src/broker/broker.resolver.ts` (single unified API)
+
+#### Provider-Specific Resolvers
+
+**Use for features with significant differences across brokers:**
+
+- ✅ Historical data (different timeframe formats, parameters)
+- ✅ Advanced order types (trailing stops, brackets, OCO)
+- ✅ Provider-specific features (pattern day trader rules, margin calculations)
+- ✅ Complex queries with broker-specific parameters
+
+**Pattern**: Each provider has dedicated resolver and service
+
+- **Alpaca**: `AlpacaHistoricalDataResolver` with `alpacaHistoricalData` query
+- **Schwab**: `SchwabResolver` with provider-specific queries
+- **Others**: Follow same pattern
+
+#### When to Choose Generic vs Provider-Specific
+
+**Generic Interface** (forces normalization):
+
+- Simple, universal operations
+- Same parameters/response across all providers
+- Benefit: Single API surface for clients
+
+**Provider-Specific** (natural API):
+
+- Complex features with different capabilities
+- Provider-specific parameters that don't translate well
+- Benefit: Natural API that doesn't force awkward abstractions
+
+**Red Flag**: If you need lots of `metadata` fields or optional parameters to accommodate provider differences, use provider-specific resolver instead
+
+#### Example: Historical Data (Provider-Specific)
+
+```typescript
+// ❌ DON'T: Try to force generic interface with optional params
+brokerHistoricalData(
+  provider: string,
+  periodType?: string,      // Schwab concept
+  frequencyType?: string,   // Schwab concept
+  timeframe?: string,       // Alpaca concept
+  // ... confusing for users
+)
+
+// ✅ DO: Provider-specific resolvers with natural APIs
+alpacaHistoricalData(symbol: string, timeframe: "1Day" | "1Hour")
+schwabHistoricalData(symbol: string, periodType: DAY, frequencyType: MINUTE)
+```
+
 ### External API Integration
 
 - **Service Pattern**: Dedicated services for external APIs (e.g., `SchwabAuthService`, `SchwabApiService`)

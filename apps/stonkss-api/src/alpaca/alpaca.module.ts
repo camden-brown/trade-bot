@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { AlpacaApiService } from './alpaca-api.service';
 import { AlpacaCredentialsService } from './alpaca-credentials.service';
 import { AlpacaResolver } from './alpaca.resolver';
+import { AlpacaHistoricalDataResolver } from './alpaca-historical-data.resolver';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
 
 /**
@@ -23,7 +24,12 @@ import { UserApiKey } from '../users/entities/user-api-keys.entity';
  */
 @Module({
   imports: [HttpModule, TypeOrmModule.forFeature([UserApiKey])],
-  providers: [AlpacaApiService, AlpacaCredentialsService, AlpacaResolver],
+  providers: [
+    AlpacaApiService,
+    AlpacaCredentialsService,
+    AlpacaResolver,
+    AlpacaHistoricalDataResolver,
+  ],
   exports: [AlpacaApiService, AlpacaCredentialsService],
 })
 export class AlpacaModule {}

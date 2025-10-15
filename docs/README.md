@@ -7,7 +7,8 @@ Welcome to the Stonkss AI documentation! This directory contains comprehensive d
 ### 🏗️ [Architecture](./architecture/)
 System architecture, design patterns, and integration documentation.
 
-- [Broker Abstraction Layer](./architecture/broker-abstraction.md) - Unified interface for multiple broker providers (Schwab, Kraken, etc.)
+- **[Broker Hybrid Approach](./architecture/broker-hybrid-approach.md)** - ⭐ **NEW**: Generic vs provider-specific implementation guide
+- [Broker Abstraction Layer](./architecture/broker-abstraction.md) - Unified interface for common broker operations
 - [Alpaca Integration](./architecture/alpaca-integration.md) - Free paper trading integration with Alpaca Markets
 - [Alpaca Database Credentials](./architecture/alpaca-database-credentials.md) - Per-user encrypted API key storage implementation
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
@@ -17,6 +18,7 @@ System architecture, design patterns, and integration documentation.
 - [Trading Scanner System](./architecture/trading-scanner-system.md) - Real-time market scanning and analysis
 - [Trading Strategy](./architecture/trading-strategy.md) - Algorithmic trading logic and execution
 - [Strategy Entry/Exit Conditions](./architecture/strategy-entry-exit-conditions.md) - Strongly-typed condition system for trading strategies
+- **[Strategy Market Data Integration](./architecture/strategy-market-data-integration.md)** - Bridge between Alpaca data and strategy evaluation
 
 ### 🚀 [MVP Documentation](./mvp/)
 Minimum Viable Product specifications and implementation guides.
@@ -39,6 +41,11 @@ Setup guides, how-tos, and operational documentation.
 - [LLM GraphQL API](./guides/llm-graphql-api.md) - Managing LLM API keys via GraphQL
 - [Broker API Examples](./guides/broker-api-examples.md) - GraphQL queries for unified broker operations
 - [Alpaca Paper Trading Setup](./guides/alpaca-paper-trading-setup.md) - Free paper trading with Alpaca Markets
+- [Alpaca Quick Start](./guides/alpaca-quick-start.md) - Getting started with Alpaca API integration
+- [Alpaca Historical Data](./guides/alpaca-historical-data.md) - Fetching and using historical market data for technical analysis
+- [Alpaca GraphQL Historical Data](./guides/alpaca-graphql-historical-data.md) - GraphQL queries for historical market data and RSI calculation
+- [Alpaca Historical Complete](./guides/alpaca-historical-complete.md) - Implementation summary and next steps
+- [Alpaca Quick Reference](./guides/alpaca-quick-reference.md) - **⚡ Copy-paste queries and code snippets**
 
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.

@@ -156,6 +156,51 @@ export interface AlpacaBarsResponse {
 }
 
 /**
+ * Timeframe options for historical bars.
+ */
+export type AlpacaTimeframe =
+  | '1Min'
+  | '5Min'
+  | '15Min'
+  | '30Min'
+  | '1Hour'
+  | '2Hour'
+  | '4Hour'
+  | '1Day'
+  | '1Week'
+  | '1Month';
+
+/**
+ * Parameters for fetching historical bars.
+ */
+export interface AlpacaHistoricalBarsParams {
+  symbol: string;
+  timeframe: AlpacaTimeframe;
+  start?: string; // ISO 8601 format (e.g., '2024-01-01T00:00:00Z')
+  end?: string; // ISO 8601 format
+  limit?: number; // Max 10,000
+  adjustment?: 'raw' | 'split' | 'dividend' | 'all'; // Default: 'split'
+  feed?: 'iex' | 'sip'; // Default: 'iex' for free tier
+  sort?: 'asc' | 'desc'; // Default: 'asc'
+}
+
+/**
+ * Simplified historical bars response for technical analysis.
+ * Contains arrays of OHLCV data suitable for indicator calculation.
+ */
+export interface AlpacaHistoricalData {
+  symbol: string;
+  timeframe: AlpacaTimeframe;
+  timestamps: Date[];
+  open: number[];
+  high: number[];
+  low: number[];
+  close: number[];
+  volume: number[];
+  barCount: number;
+}
+
+/**
  * Parameters for placing an order with Alpaca.
  */
 export interface AlpacaPlaceOrderParams {

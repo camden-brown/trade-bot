@@ -10,15 +10,11 @@ import {
   OrderStatus,
   OrderType,
   OrderSide,
-  BrokerHistoricalData,
-  HistoricalDataParams,
-  FrequencyType,
 } from '../interfaces/broker.interface';
 import { BrokerProvider } from '../enums/broker-provider.enum';
 import {
   AlpacaOrder,
   AlpacaPosition,
-  AlpacaBar,
   AlpacaSnapshot,
 } from '../../alpaca/interfaces/alpaca.interface';
 
@@ -197,51 +193,6 @@ export class AlpacaBrokerAdapter implements IBrokerService {
     return this.alpacaApiService.isAuthenticated(userId);
   }
 
-  async getHistoricalData(
-    userId: string,
-    symbol: string,
-    params?: HistoricalDataParams,
-  ): Promise<BrokerHistoricalData> {
-    const timeframe = this.mapToAlpacaTimeframe(params?.frequencyType, params?.frequency);
-
-    // Calculate date range
-    let start: string | undefined;
-    let end: string | undefined;
-
-    if (params?.startDate) {
-      start = params.startDate.toISOString();
-    }
-    if (params?.endDate) {
-      end = params.endDate.toISOString();
-    }
-
-    // Default to last 30 days if no dates provided
-    if (!start && !end) {
-      const now = new Date();
-      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      start = thirtyDaysAgo.toISOString();
-      end = now.toISOString();
-    }
-
-    const response = await this.alpacaApiService.getBars(userId, symbol, timeframe, start, end);
-
-    const bars = response.bars[symbol] || [];
-
-    return {
-      symbol,
-      candles: bars.map((bar: AlpacaBar) => ({
-        open: bar.o,
-        high: bar.h,
-        low: bar.l,
-        close: bar.c,
-        volume: bar.v,
-        timestamp: new Date(bar.t),
-      })),
-      isEmpty: bars.length === 0,
-      provider: BrokerProvider.ALPACA,
-    };
-  }
-
   /**
    * Map Alpaca order status to generic order status.
    */
@@ -309,29 +260,5 @@ export class AlpacaBrokerAdapter implements IBrokerService {
    */
   private mapOrderSide(side: string): OrderSide {
     return side.toLowerCase() === 'buy' ? OrderSide.BUY : OrderSide.SELL;
-  }
-
-  /**
-   * Map frequency type to Alpaca timeframe string.
-   */
-  private mapToAlpacaTimeframe(frequencyType?: FrequencyType, frequency?: number): string {
-    if (!frequencyType) return '1Day';
-
-    const freq = frequency || 1;
-
-    switch (frequencyType) {
-      case FrequencyType.MINUTE:
-        return `${freq}Min`;
-      case FrequencyType.HOUR:
-        return `${freq}Hour`;
-      case FrequencyType.DAILY:
-        return '1Day';
-      case FrequencyType.WEEKLY:
-        return '1Week';
-      case FrequencyType.MONTHLY:
-        return '1Month';
-      default:
-        return '1Day';
-    }
   }
 }

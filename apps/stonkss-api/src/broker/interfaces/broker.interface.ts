@@ -147,83 +147,6 @@ export interface BrokerPosition {
 }
 
 /**
- * Generic candlestick data point.
- * Standard OHLCV (Open/High/Low/Close/Volume) format.
- */
-export interface BrokerCandle {
-  /** Opening price for the period */
-  open: number;
-  /** Highest price during the period */
-  high: number;
-  /** Lowest price during the period */
-  low: number;
-  /** Closing price for the period */
-  close: number;
-  /** Trading volume during the period */
-  volume: number;
-  /** Timestamp of the candle (period start time) */
-  timestamp: Date;
-}
-
-/**
- * Time period types for historical data.
- */
-export enum PeriodType {
-  DAY = 'day',
-  WEEK = 'week',
-  MONTH = 'month',
-  YEAR = 'year',
-  YTD = 'ytd',
-}
-
-/**
- * Frequency/interval types for candles.
- */
-export enum FrequencyType {
-  MINUTE = 'minute',
-  HOUR = 'hour',
-  DAILY = 'daily',
-  WEEKLY = 'weekly',
-  MONTHLY = 'monthly',
-}
-
-/**
- * Parameters for fetching historical price data.
- */
-export interface HistoricalDataParams {
-  /** Period type (day, month, year, etc.) */
-  periodType?: PeriodType;
-  /** Number of periods (e.g., 1 month, 3 months) */
-  period?: number;
-  /** Frequency of candles (minute, daily, etc.) */
-  frequencyType?: FrequencyType;
-  /** Frequency value (e.g., 5 for 5-minute candles) */
-  frequency?: number;
-  /** Start date for custom date range */
-  startDate?: Date;
-  /** End date for custom date range */
-  endDate?: Date;
-  /** Additional broker-specific parameters */
-  metadata?: Record<string, unknown>;
-}
-
-/**
- * Historical price data response.
- */
-export interface BrokerHistoricalData {
-  /** Trading symbol */
-  symbol: string;
-  /** Array of candles/bars */
-  candles: BrokerCandle[];
-  /** Whether the result is empty */
-  isEmpty: boolean;
-  /** Broker provider this data is from */
-  provider: BrokerProvider;
-  /** Additional metadata */
-  metadata?: Record<string, unknown>;
-}
-
-/**
  * Parameters for placing an order.
  */
 export interface PlaceOrderParams {
@@ -309,17 +232,4 @@ export interface IBrokerService {
    * @returns Broker provider enum value
    */
   getProvider(): BrokerProvider;
-
-  /**
-   * Get historical price data (candlesticks/OHLCV) for a symbol.
-   * @param userId - User identifier
-   * @param symbol - Trading symbol
-   * @param params - Historical data parameters (period, frequency, date range)
-   * @returns Historical candlestick data
-   */
-  getHistoricalData(
-    userId: string,
-    symbol: string,
-    params?: HistoricalDataParams,
-  ): Promise<BrokerHistoricalData>;
 }
