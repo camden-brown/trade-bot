@@ -101,6 +101,22 @@ export class TradingStrategy {
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   maxStockPrice?: number;
 
+  // ==================== AI Integration ====================
+
+  /**
+   * AI prompt template for analysis
+   * Used by the Discord scanner command for AI-powered trade recommendations
+   *
+   * @example
+   * "Using Technical analysis, I'm looking for long positions for these stocks because
+   * they are oversold due to the RSI breaking beneath 30. Can you provide Entry and Exits
+   * for these stocks based of technical and fundamental analysis? Technical analysis should
+   * include but not limited to supports and resistances, MA and EMA, MACD, and Fibonacci
+   * Retracements."
+   */
+  @Column({ type: 'text', nullable: true })
+  aiPromptTemplate?: string;
+
   // ==================== Relations ====================
 
   /** Scanners using this strategy to monitor symbols */

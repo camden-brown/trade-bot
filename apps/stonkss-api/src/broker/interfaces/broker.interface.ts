@@ -1,4 +1,4 @@
-import { BrokerProvider } from '../enums/broker-provider.enum';
+import { BrokerProvider } from '../../shared/enums';
 
 /**
  * Generic account balance information.

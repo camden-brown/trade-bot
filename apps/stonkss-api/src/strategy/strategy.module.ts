@@ -11,10 +11,12 @@ import {
   EntryConditionEvaluator,
   ExitConditionEvaluator,
 } from './services';
+import { TechnicalAnalysisModule } from './technical-analysis';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([TradingStrategy, StrategyEntryCondition, StrategyExitCondition]),
+    TechnicalAnalysisModule,
   ],
   providers: [
     StrategyConditionEvaluationService,
@@ -26,6 +28,6 @@ import {
     EntryConditionEvaluator,
     ExitConditionEvaluator,
   ],
-  exports: [StrategyConditionEvaluationService, StrategyEvaluationService],
+  exports: [StrategyConditionEvaluationService, StrategyEvaluationService, TechnicalAnalysisModule],
 })
 export class StrategyModule {}

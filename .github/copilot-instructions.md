@@ -16,6 +16,10 @@
 - **UUID Primary Keys**: All entities use `@PrimaryGeneratedColumn('uuid')` with `uuid_generate_v4()` in migrations
 - **Definite Assignment**: Use `!` assertion for required properties (e.g., `id!: string;`)
 - **Entity Location**: `src/{feature}/entities/{entity}.entity.ts`
+- **Enums Over String Literals**: Always prefer TypeScript enums over string literal unions for entity fields (e.g., `BrokerType` enum instead of `'ALPACA' | 'SCHWAB'`)
+  - Create enums in `src/{feature}/enums/` directory
+  - Use enum in entity with `@Column({ type: 'varchar', enum: EnumName })`
+  - Export enums for use in DTOs, services, and GraphQL types
 
 ### Module Structure
 
@@ -24,12 +28,30 @@ src/{feature}/
 ├── entities/           # TypeORM entities
 ├── services/          # Service layer (business logic)
 ├── interfaces/        # TypeScript interfaces
-├── enums/            # TypeScript enums (optional)
+├── enums/            # Feature-specific TypeScript enums (optional)
 ├── dto/              # GraphQL input types
 ├── {feature}.type.ts # GraphQL object types
 ├── {feature}.resolver.ts
 └── {feature}.module.ts
 ```
+
+### Shared Directory
+
+- **Purpose**: Cross-module utilities, enums, interfaces, and constants
+- **Location**: `src/shared/`
+- **Structure**:
+  ```
+  src/shared/
+  ├── enums/          # Shared enums used across multiple modules
+  ├── interfaces/     # Shared TypeScript interfaces (future)
+  ├── utils/          # Shared utility functions (future)
+  └── index.ts        # Barrel export
+  ```
+- **Usage**: Import from `../../shared/enums` or `../../shared`
+- **Guidelines**:
+  - Place enums in `src/shared/enums/` if used by 2+ modules
+  - Keep feature-specific enums in their respective module
+  - Always use barrel exports (`index.ts`) for clean imports
 
 ### Shared OAuth Module
 

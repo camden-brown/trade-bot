@@ -16,7 +16,7 @@ import {
   OrderType,
   OrderSide,
 } from '../interfaces/broker.interface';
-import { BrokerProvider } from '../enums/broker-provider.enum';
+import { BrokerProvider } from '../../shared/enums';
 
 /**
  * Schwab broker adapter implementing the generic broker interface.

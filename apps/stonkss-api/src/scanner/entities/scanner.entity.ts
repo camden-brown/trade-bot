@@ -11,6 +11,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { TradingStrategy } from '../../strategy/entities/trading-strategy.entity';
 import { ScannerSymbol } from './scanner-symbol.entity';
+import { BrokerProvider, PositionSizingMethod } from '../../shared/enums';
 
 /**
  * Entity for stock scanners
@@ -70,6 +71,57 @@ export class Scanner {
    */
   @Column({ length: 100, default: '*/5 * * * *' })
   cronExpression!: string;
+
+  // ==================== Broker Integration ====================
+
+  /**
+   * Reference to user's preferred broker account
+   * Optional - not all scanners need broker integration
+   */
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  brokerId?: string;
+
+  /**
+   * Broker provider type for trade execution
+   * Optional - only set if scanner will execute trades
+   */
+  @Column({ type: 'varchar', length: 50, enum: BrokerProvider, nullable: true })
+  brokerProvider?: BrokerProvider;
+
+  /**
+   * Whether to automatically execute high-confidence trades
+   * Default false for safety - requires manual confirmation
+   */
+  @Column({ default: false })
+  autoExecute!: boolean;
+
+  // ==================== Cash Allocation ====================
+
+  /**
+   * Total cash allocated to this scanner strategy
+   * Default $10,000 for testing/small accounts
+   */
+  @Column({ type: 'decimal', precision: 15, scale: 2, default: 10000.0 })
+  allocatedCash!: number;
+
+  /**
+   * Method for calculating position sizes
+   * Default EQUAL_WEIGHT for simplicity
+   */
+  @Column({
+    type: 'varchar',
+    length: 20,
+    enum: PositionSizingMethod,
+    default: PositionSizingMethod.EQUAL_WEIGHT,
+  })
+  positionSizingMethod!: PositionSizingMethod;
+
+  /**
+   * Maximum number of simultaneous positions
+   * Default 10 to limit risk exposure
+   */
+  @Column({ type: 'integer', default: 10 })
+  maxPositionsCount!: number;
 
   // ==================== Relations ====================
 

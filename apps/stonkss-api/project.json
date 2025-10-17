@@ -25,13 +25,13 @@
     "generate-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "cd apps/stonkss-api && npx ts-node -P tsconfig.typeorm.json ../../node_modules/typeorm/cli.js migration:generate src/migrations/{args.name} -d src/data-source.ts --pretty"
+        "command": "apps/stonkss-api/scripts/generate-migration.sh {args.name}"
       }
     },
     "create-migration": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "cd apps/stonkss-api && npx ts-node -P tsconfig.typeorm.json ../../node_modules/typeorm/cli.js migration:create src/migrations/{args.name}"
+        "command": "apps/stonkss-api/scripts/create-migration.sh {args.name}"
       }
     },
     "run-migration": {

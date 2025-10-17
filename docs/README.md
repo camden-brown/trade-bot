@@ -19,6 +19,7 @@ System architecture, design patterns, and integration documentation.
 - [Trading Strategy](./architecture/trading-strategy.md) - Algorithmic trading logic and execution
 - [Strategy Entry/Exit Conditions](./architecture/strategy-entry-exit-conditions.md) - Strongly-typed condition system for trading strategies
 - **[Strategy Market Data Integration](./architecture/strategy-market-data-integration.md)** - Bridge between Alpaca data and strategy evaluation
+- **[Technical Analysis System](./architecture/technical-analysis-system.md)** - ⭐ **NEW**: Custom-built RSI, MACD, Moving Averages, Support/Resistance, Fibonacci calculators
 
 ### 🚀 [MVP Documentation](./mvp/)
 Minimum Viable Product specifications and implementation guides.

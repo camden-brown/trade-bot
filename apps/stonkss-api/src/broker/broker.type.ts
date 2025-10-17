@@ -1,6 +1,6 @@
 import { ObjectType, Field, Float, registerEnumType } from '@nestjs/graphql';
-import { BrokerProvider } from './enums/broker-provider.enum';
 import { OrderSide, OrderType, OrderStatus } from './interfaces/broker.interface';
+import { BrokerProvider } from '../shared';
 
 /**
  * Register enums for GraphQL
