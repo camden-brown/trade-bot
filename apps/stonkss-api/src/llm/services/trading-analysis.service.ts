@@ -1,0 +1,228 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { OAuthProvider } from '../../oauth/enums/oauth-provider.enum';
+import { LLMProviderFactory } from '../providers/llm-provider.factory';
+import { AnthropicProvider } from '../providers/anthropic.provider';
+import { UserApiKey } from '../../users/entities/user-api-keys.entity';
+
+interface TechnicalIndicators {
+  rsi?: unknown;
+  macd?: unknown;
+  movingAverages?: unknown;
+  supportResistance?: unknown;
+  fibonacci?: unknown;
+}
+
+interface StrategyInfo {
+  name?: string;
+  description?: string;
+}
+
+export interface TradingRecommendation {
+  recommendation: string;
+  confidence: number;
+  entry?: number;
+  stopLoss?: number;
+  takeProfit?: number;
+  reasoning: string;
+}
+
+/**
+ * Trading Analysis Service using Claude AI
+ *
+ * Provides AI-powered analysis of technical indicators to generate
+ * trading recommendations with entry/exit points
+ */
+@Injectable()
+export class TradingAnalysisService {
+  private readonly logger = new Logger(TradingAnalysisService.name);
+
+  constructor(
+    @InjectRepository(UserApiKey)
+    private readonly userApiKeyRepository: Repository<UserApiKey>,
+    private readonly providerFactory: LLMProviderFactory,
+  ) {}
+
+  /**
+   * Analyze a symbol using Claude AI
+   */
+  async analyzeTradingOpportunity(
+    userId: string,
+    symbol: string,
+    currentPrice: number,
+    technicalIndicators: TechnicalIndicators,
+    strategy?: StrategyInfo,
+  ): Promise<TradingRecommendation> {
+    try {
+      const provider = await this.getClaudeProvider(userId);
+
+      const systemPrompt = this.buildSystemPrompt();
+      const userPrompt = this.buildAnalysisPrompt(
+        symbol,
+        currentPrice,
+        technicalIndicators,
+        strategy,
+      );
+
+      this.logger.log(`Analyzing ${symbol} with Claude AI for user ${userId}`);
+
+      const response = await provider.chat(userPrompt, systemPrompt, 1500);
+
+      return this.parseClaudeResponse(response, currentPrice);
+    } catch (error) {
+      this.logger.error(`Failed to analyze ${symbol} with Claude:`, error);
+
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+
+      throw new Error(
+        `AI analysis failed for ${symbol}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      );
+    }
+  }
+
+  /**
+   * Get Claude provider for user
+   */
+  private async getClaudeProvider(userId: string): Promise<AnthropicProvider> {
+    const apiKeyRecord = await this.userApiKeyRepository.findOne({
+      where: { userId, provider: OAuthProvider.ANTHROPIC },
+    });
+
+    if (!apiKeyRecord) {
+      throw new NotFoundException(
+        `No Claude API key found for user ${userId}. Please configure your Claude API key first.`,
+      );
+    }
+
+    if (!apiKeyRecord.isValid) {
+      throw new Error('Claude API key is invalid. Please update your API key.');
+    }
+
+    const provider = this.providerFactory.createProvider({
+      provider: OAuthProvider.ANTHROPIC,
+      apiKey: apiKeyRecord.apiKey,
+      defaultModel: 'claude-sonnet-4-5-20250929',
+    });
+
+    if (!(provider instanceof AnthropicProvider)) {
+      throw new Error('Failed to create Anthropic provider');
+    }
+
+    return provider;
+  }
+
+  /**
+   * Build system prompt for Claude
+   */
+  private buildSystemPrompt(): string {
+    return `You are an expert trading analyst specializing in technical analysis. Your role is to:
+
+1. Analyze technical indicators (RSI, MACD, Moving Averages, Support/Resistance, Fibonacci levels)
+2. Provide clear BUY, SELL, or HOLD recommendations
+3. Suggest specific entry points, stop losses, and take profit targets
+4. Explain your reasoning in concise bullet points
+
+IMPORTANT FORMAT REQUIREMENTS:
+- Your response must follow this exact JSON format
+- Use precise numerical values for prices
+- Confidence should be 0-100
+- Reasoning should be 2-4 concise bullet points
+
+Response format:
+{
+  "recommendation": "BUY|SELL|HOLD",
+  "confidence": <number 0-100>,
+  "entry": <number or null>,
+  "stopLoss": <number or null>,
+  "takeProfit": <number or null>,
+  "reasoning": "<bullet point 1> • <bullet point 2> • <bullet point 3>"
+}
+
+Trading Rules:
+- For BUY signals: entry ≈ current price, stop loss 2-5% below, take profit at resistance or 5-10% above
+- For SELL signals: suggest exit at current price
+- For HOLD signals: explain why no action is warranted
+- Consider risk/reward ratios (prefer >1:2)
+- Combine multiple indicators for higher confidence`;
+  }
+
+  /**
+   * Build analysis prompt with all context
+   */
+  private buildAnalysisPrompt(
+    symbol: string,
+    currentPrice: number,
+    indicators: TechnicalIndicators,
+    strategy?: StrategyInfo,
+  ): string {
+    const strategyContext = strategy?.name
+      ? `\nTrading Strategy: ${strategy.name}\n${strategy.description || ''}\n`
+      : '';
+
+    return `Analyze ${symbol} for trading opportunities.
+
+Current Price: $${currentPrice.toFixed(2)}
+${strategyContext}
+Technical Indicators:
+${JSON.stringify(indicators, null, 2)}
+
+Provide a trading recommendation with specific entry, stop loss, and take profit levels.
+Respond ONLY with the JSON format specified in the system prompt.`;
+  }
+
+  /**
+   * Parse Claude's response into structured format
+   */
+  private parseClaudeResponse(response: string, currentPrice: number): TradingRecommendation {
+    try {
+      const jsonMatch = response.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('No JSON found in Claude response');
+      }
+
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      return {
+        recommendation: parsed.recommendation || 'HOLD',
+        confidence: Math.min(Math.max(parsed.confidence || 50, 0), 100),
+        entry: parsed.entry ? parseFloat(parsed.entry) : undefined,
+        stopLoss: parsed.stopLoss ? parseFloat(parsed.stopLoss) : undefined,
+        takeProfit: parsed.takeProfit ? parseFloat(parsed.takeProfit) : undefined,
+        reasoning: parsed.reasoning || 'Analysis based on technical indicators',
+      };
+    } catch (error) {
+      this.logger.error('Failed to parse Claude response:', error);
+      this.logger.debug('Raw response:', response);
+
+      return this.createFallbackRecommendation(response, currentPrice);
+    }
+  }
+
+  /**
+   * Create fallback recommendation if parsing fails
+   */
+  private createFallbackRecommendation(
+    response: string,
+    currentPrice: number,
+  ): TradingRecommendation {
+    const recommendation = response.toUpperCase().includes('BUY')
+      ? 'BUY'
+      : response.toUpperCase().includes('SELL')
+        ? 'SELL'
+        : 'HOLD';
+
+    const reasoning = response.substring(0, 200).replace(/\n/g, ' ');
+
+    return {
+      recommendation,
+      confidence: 50,
+      entry: recommendation === 'BUY' ? currentPrice : undefined,
+      stopLoss: recommendation === 'BUY' ? currentPrice * 0.97 : undefined,
+      takeProfit: recommendation === 'BUY' ? currentPrice * 1.05 : undefined,
+      reasoning,
+    };
+  }
+}

@@ -14,11 +14,13 @@
     "migration:revert": "nx run stonkss-api:revert-migration",
     "seed:discord-bot": "nx run stonkss-api:seed:discord-bot",
     "seed:scanners": "ts-node --project apps/stonkss-api/tsconfig.typeorm.json apps/stonkss-api/src/scanner/seed-test-scanners.ts",
+    "seed:scanner-test": "ts-node --project apps/stonkss-api/tsconfig.typeorm.json apps/stonkss-api/src/scanner/seed-scanner-test-data.ts",
     "encryption:generate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/generate-encryption-key.ts",
     "encryption:rotate-key": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/rotate-encryption-key-guide.ts",
     "encryption:force-reencrypt": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/force-reencrypt.ts",
     "encryption:test": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/test-encryption.ts",
     "manage-api-keys": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/manage-api-keys.ts",
+    "seed:test-data": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/seed-test-data.ts",
     "console": "ts-node --project apps/stonkss-api/tsconfig.app.json apps/stonkss-api/src/scripts/console.ts"
   },
   "devDependencies": {

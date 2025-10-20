@@ -56,6 +56,7 @@ export class UserApiKey {
 
   /**
    * The actual API key string
+   * For Alpaca: This is the API Key ID
    * Automatically encrypted at rest using AES-256-GCM encryption
    * @see EncryptedColumnTransformer
    */
@@ -65,6 +66,20 @@ export class UserApiKey {
     transformer: EncryptedColumnTransformer,
   })
   apiKey!: string;
+
+  /**
+   * Secondary API key for services that require two keys
+   * For Alpaca: This is the API Secret
+   * Automatically encrypted at rest using AES-256-GCM encryption
+   * @see EncryptedColumnTransformer
+   */
+  @Column({
+    name: 'secondary_api_key',
+    type: 'text',
+    nullable: true,
+    transformer: EncryptedColumnTransformer,
+  })
+  secondaryApiKey?: string;
 
   /**
    * Whether the API key is currently valid

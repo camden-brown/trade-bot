@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { DMChannel, EmbedBuilder } from 'discord.js';
 import { BrokerServiceFactory } from '../../broker/broker-service.factory';
-import { BrokerProvider } from '../../broker/enums/broker-provider.enum';
+import { BrokerProvider } from '../../shared';
 
 /**
  * Base class for DM command handlers.

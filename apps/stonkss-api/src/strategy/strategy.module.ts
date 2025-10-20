@@ -4,6 +4,7 @@ import { TradingStrategy, StrategyEntryCondition, StrategyExitCondition } from '
 import {
   StrategyConditionEvaluationService,
   StrategyEvaluationService,
+  TradingStrategyService,
   ConditionResultAggregator,
   ConditionFilter,
   EntryLogicEvaluator,
@@ -21,6 +22,7 @@ import { TechnicalAnalysisModule } from './technical-analysis';
   providers: [
     StrategyConditionEvaluationService,
     StrategyEvaluationService,
+    TradingStrategyService,
     ConditionResultAggregator,
     ConditionFilter,
     EntryLogicEvaluator,
@@ -28,6 +30,11 @@ import { TechnicalAnalysisModule } from './technical-analysis';
     EntryConditionEvaluator,
     ExitConditionEvaluator,
   ],
-  exports: [StrategyConditionEvaluationService, StrategyEvaluationService, TechnicalAnalysisModule],
+  exports: [
+    StrategyConditionEvaluationService,
+    StrategyEvaluationService,
+    TradingStrategyService,
+    TechnicalAnalysisModule,
+  ],
 })
 export class StrategyModule {}

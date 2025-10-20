@@ -1,43 +1,61 @@
-import { Resolver, Mutation, Query, Args, Int } from '@nestjs/graphql';
+import { Resolver, Mutation, Query, Args, Int, ResolveField, Parent } from '@nestjs/graphql';
 import { Logger } from '@nestjs/common';
+import { ScannerService } from './scanner.service';
 import { ScannerOrchestratorService } from './scanner-orchestrator.service';
-import { ExecuteScannerResponseType, GetScheduleResponseType } from './scanner.type';
+import {
+  ScannerType,
+  ScannerSymbolType,
+  ExecuteScannerResponseType,
+  GetScheduleResponseType,
+} from './scanner.type';
+import { CreateScannerInput } from './dto/create-scanner.input';
 import { ExecuteScannerInput } from './dto/execute-scanner.input';
 
-@Resolver()
+@Resolver(() => ScannerType)
 export class ScannerResolver {
   private readonly logger = new Logger(ScannerResolver.name);
 
-  constructor(private scannerOrchestratorService: ScannerOrchestratorService) {}
+  constructor(
+    private scannerService: ScannerService,
+    private scannerOrchestratorService: ScannerOrchestratorService,
+  ) {}
 
-  /**
-   * Manual trigger mutation for testing
-   * 
-   * Example GraphQL mutation:
-   * mutation {
-   *   executeScanners {
-   *     success
-   *     message
-   *     result {
-   *       executionTime
-   *       totalScanners
-   *       scannersExecuted
-   *       results {
-   *         scannerId
-   *         scannerName
-   *         success
-   *         symbolsAnalyzed
-   *         duration
-   *       }
-   *       summary {
-   *         successful
-   *         failed
-   *         totalDuration
-   *       }
-   *     }
-   *   }
-   * }
-   */
+  @Mutation(() => ScannerType, {
+    description: 'Create a new scanner with specified strategy and symbols',
+  })
+  async createScanner(@Args('input') input: CreateScannerInput): Promise<ScannerType> {
+    this.logger.log(`Creating scanner: ${input.name}`);
+    return this.scannerService.create(input);
+  }
+
+  @Query(() => [ScannerType], {
+    description: 'Get all scanners',
+  })
+  async scanners(): Promise<ScannerType[]> {
+    return this.scannerService.findAll();
+  }
+
+  @Query(() => ScannerType, {
+    description: 'Get a specific scanner by ID',
+  })
+  async scanner(@Args('id') id: string): Promise<ScannerType> {
+    return this.scannerService.findOne(id);
+  }
+
+  @ResolveField(() => [ScannerSymbolType])
+  async symbols(@Parent() scanner: ScannerType): Promise<ScannerSymbolType[]> {
+    const fullScanner = await this.scannerService.findOne(scanner.id);
+    return fullScanner.symbols || [];
+  }
+
+  @Mutation(() => Boolean, {
+    description: 'Delete a scanner',
+  })
+  async deleteScanner(@Args('id') id: string): Promise<boolean> {
+    this.logger.log(`Deleting scanner: ${id}`);
+    return this.scannerService.remove(id);
+  }
+
   @Mutation(() => ExecuteScannerResponseType, {
     description: 'Manually trigger scanner execution for all scheduled scanners at current time',
   })
@@ -57,23 +75,6 @@ export class ScannerResolver {
     };
   }
 
-  /**
-   * Test specific time execution
-   * 
-   * Example GraphQL mutation:
-   * mutation {
-   *   executeScannersAt(time: "2025-10-12T14:30:00Z") {
-   *     success
-   *     message
-   *     result {
-   *       executionTime
-   *       scannersExecuted
-   *     }
-   *   }
-   * }
-   * 
-   * Useful for testing if scanners would run at a specific time
-   */
   @Mutation(() => ExecuteScannerResponseType, {
     description: 'Test scanner execution at a specific time to see which scanners would run',
   })
@@ -95,27 +96,6 @@ export class ScannerResolver {
     };
   }
 
-  /**
-   * Get preview of upcoming scanner executions
-   * 
-   * Example GraphQL query:
-   * query {
-   *   scannerSchedule(hours: 24) {
-   *     success
-   *     nextHours
-   *     scanners {
-   *       scannerId
-   *       scannerName
-   *       cronExpression
-   *       strategyName
-   *       nextRuns
-   *       error
-   *     }
-   *   }
-   * }
-   * 
-   * Shows when each scanner will run next
-   */
   @Query(() => GetScheduleResponseType, {
     description: 'Get preview of upcoming scanner executions for the next N hours',
   })

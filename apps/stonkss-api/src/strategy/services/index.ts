@@ -1,5 +1,6 @@
 export * from './strategy-condition-evaluation.service';
 export * from './strategy-evaluation.service';
+export * from './trading-strategy.service';
 export * from './condition-result-aggregator.service';
 export * from './condition-filter.service';
 export * from './entry-logic-evaluator.service';

@@ -3,10 +3,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { UserApiKey } from '../users/entities/user-api-keys.entity';
 import { OAuthProvider } from '../oauth/enums/oauth-provider.enum';
-import {
-  AlpacaCredentials,
-  AlpacaCredentialsHelper,
-} from './interfaces/alpaca-credentials.interface';
 import { AlpacaApiService } from './alpaca-api.service';
 
 /**
@@ -25,32 +21,22 @@ export class AlpacaCredentialsService {
 
   /**
    * Save Alpaca credentials for a user.
+   * Stores API Key ID in apiKey and API Secret in secondaryApiKey.
    */
   async saveCredentials(
     userId: string,
     apiKeyId: string,
     apiSecret: string,
-    isPaper?: boolean,
   ): Promise<UserApiKey> {
     this.logger.log(`Saving Alpaca credentials for user ${userId}`);
-
-    // Determine paper/live based on key prefix if not explicitly set
-    const determinedIsPaper = isPaper !== undefined ? isPaper : apiKeyId.startsWith('PK');
-
-    const credentials: AlpacaCredentials = {
-      apiKeyId,
-      apiSecret,
-      isPaper: determinedIsPaper,
-    };
-
-    const serialized = AlpacaCredentialsHelper.serialize(credentials);
 
     const existing = await this.userApiKeyRepository.findOne({
       where: { userId, provider: OAuthProvider.ALPACA },
     });
 
     if (existing) {
-      existing.apiKey = serialized;
+      existing.apiKey = apiKeyId;
+      existing.secondaryApiKey = apiSecret;
       existing.isValid = true;
       existing.lastValidatedAt = new Date();
       return this.userApiKeyRepository.save(existing);
@@ -59,7 +45,8 @@ export class AlpacaCredentialsService {
     const newKey = this.userApiKeyRepository.create({
       userId,
       provider: OAuthProvider.ALPACA,
-      apiKey: serialized,
+      apiKey: apiKeyId,
+      secondaryApiKey: apiSecret,
       isValid: true,
       lastValidatedAt: new Date(),
     });
@@ -85,23 +72,22 @@ export class AlpacaCredentialsService {
       return { isConfigured: false };
     }
 
-    try {
-      const credentials = AlpacaCredentialsHelper.deserialize(userApiKey.apiKey);
-
+    if (!userApiKey.apiKey || !userApiKey.secondaryApiKey) {
       return {
-        isConfigured: true,
-        isValid: userApiKey.isValid,
-        isPaper: credentials.isPaper,
-        apiKeyPrefix: credentials.apiKeyId.substring(0, 2),
-        lastValidatedAt: userApiKey.lastValidatedAt,
-      };
-    } catch (error) {
-      this.logger.error(`Failed to parse credentials for user ${userId}`, error);
-      return {
-        isConfigured: true,
-        isValid: false,
+        isConfigured: false,
       };
     }
+
+    // Determine if paper trading based on key prefix (PK = paper, AK = live)
+    const isPaper = userApiKey.apiKey.startsWith('PK');
+
+    return {
+      isConfigured: true,
+      isValid: userApiKey.isValid,
+      isPaper,
+      apiKeyPrefix: userApiKey.apiKey.substring(0, 2),
+      lastValidatedAt: userApiKey.lastValidatedAt,
+    };
   }
 
   /**

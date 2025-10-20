@@ -10,7 +10,7 @@ import {
 
 /**
  * Main Technical Analysis Service
- * 
+ *
  * Orchestrates all technical indicator calculators and provides
  * a unified API for technical analysis operations.
  */
@@ -41,7 +41,7 @@ export class TechnicalAnalysisService {
     data: PriceData[] | number[],
     fastPeriod: number = 12,
     slowPeriod: number = 26,
-    signalPeriod: number = 9
+    signalPeriod: number = 9,
   ) {
     this.logger.debug(`Calculating MACD with periods ${fastPeriod}/${slowPeriod}/${signalPeriod}`);
     return this.macdCalculator.calculate(data, fastPeriod, slowPeriod, signalPeriod);
@@ -53,7 +53,7 @@ export class TechnicalAnalysisService {
   calculateMovingAverage(
     data: PriceData[] | number[],
     period: number,
-    type: 'SMA' | 'EMA' = 'SMA'
+    type: 'SMA' | 'EMA' = 'SMA',
   ) {
     this.logger.debug(`Calculating ${type} with period ${period}`);
     return this.movingAverageCalculator.calculate(data, period, type);
@@ -65,7 +65,7 @@ export class TechnicalAnalysisService {
   calculateMultipleMovingAverages(
     data: PriceData[] | number[],
     periods: number[] = [20, 50, 200],
-    type: 'SMA' | 'EMA' = 'SMA'
+    type: 'SMA' | 'EMA' = 'SMA',
   ) {
     this.logger.debug(`Calculating multiple ${type}s: ${periods.join(', ')}`);
     return this.movingAverageCalculator.calculateMultiple(data, periods, type);
@@ -77,7 +77,7 @@ export class TechnicalAnalysisService {
   calculateSupportResistance(
     data: PriceData[] | number[],
     window: number = 5,
-    clusterThreshold: number = 0.02
+    clusterThreshold: number = 0.02,
   ) {
     this.logger.debug(`Calculating support/resistance with window ${window}`);
     return this.supportResistanceCalculator.calculate(data, window, clusterThreshold);
@@ -104,7 +104,9 @@ export class TechnicalAnalysisService {
    * Returns all indicators for a given price dataset
    */
   performComprehensiveAnalysis(data: PriceData[] | number[]) {
-    this.logger.log(`Performing comprehensive technical analysis on ${Array.isArray(data) ? data.length : 0} data points`);
+    this.logger.log(
+      `Performing comprehensive technical analysis on ${Array.isArray(data) ? data.length : 0} data points`,
+    );
 
     try {
       return {
@@ -115,7 +117,9 @@ export class TechnicalAnalysisService {
         fibonacci: this.calculateFibonacci(data),
       };
     } catch (error) {
-      this.logger.error(`Failed to perform comprehensive analysis: ${error.message}`, error.stack);
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error occurred';
+      const errorStack = error instanceof Error ? error.stack : undefined;
+      this.logger.error(`Failed to perform comprehensive analysis: ${errorMessage}`, errorStack);
       throw error;
     }
   }

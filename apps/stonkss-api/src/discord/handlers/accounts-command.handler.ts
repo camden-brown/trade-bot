@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DMChannel } from 'discord.js';
 import { BaseDMCommandHandler } from './base-dm-command.handler';
 import { BrokerServiceFactory } from '../../broker/broker-service.factory';
-import { BrokerProvider } from '../../broker/enums/broker-provider.enum';
+import { BrokerProvider } from '../../shared';
 
 /**
  * Handler for !accounts command.

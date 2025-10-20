@@ -8,7 +8,7 @@ import {
   BrokerPositionType,
 } from './broker.type';
 import { PlaceOrderInput } from './dto/place-order.input';
-import { BrokerProvider } from './enums/broker-provider.enum';
+import { BrokerProvider } from '../shared';
 
 /**
  * Unified GraphQL resolver for all broker operations.

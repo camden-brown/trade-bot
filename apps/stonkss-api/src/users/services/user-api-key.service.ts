@@ -78,4 +78,14 @@ export class UserApiKeyService {
     const key = await this.getApiKey(userId, provider);
     return key !== null;
   }
+
+  /**
+   * Get all API keys for a user (without exposing the actual key values)
+   */
+  async getUserApiKeys(userId: string): Promise<UserApiKey[]> {
+    return this.apiKeyRepository.find({
+      where: { userId },
+      order: { createdAt: 'DESC' },
+    });
+  }
 }

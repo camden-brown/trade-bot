@@ -11,8 +11,10 @@ System architecture, design patterns, and integration documentation.
 - [Broker Abstraction Layer](./architecture/broker-abstraction.md) - Unified interface for common broker operations
 - [Alpaca Integration](./architecture/alpaca-integration.md) - Free paper trading integration with Alpaca Markets
 - [Alpaca Database Credentials](./architecture/alpaca-database-credentials.md) - Per-user encrypted API key storage implementation
+- **[Alpaca Auth Error Handling](./architecture/alpaca-auth-error-handling.md)** - ⭐ **NEW**: Handling expired/invalid credentials gracefully
 - [Integration Token System](./architecture/integration-token-system.md) - Generic token management for third-party OAuth integrations
 - [LLM Integration](./architecture/llm-integration.md) - Multi-provider LLM API key management with encryption
+- **[LLM Tools Optimization](./architecture/llm-tools-optimization.md)** - ⭐ **NEW**: Avoiding over-generalization in LLM tool design
 - [Discord Command Handler Refactoring](./architecture/discord-command-handler-refactoring.md) - Handler-based command architecture pattern
 - [Discord DM Service](./architecture/discord-dm-service.md) - Dedicated service for DM-only financial commands
 - [Trading Scanner System](./architecture/trading-scanner-system.md) - Real-time market scanning and analysis
@@ -39,6 +41,7 @@ Setup guides, how-tos, and operational documentation.
 - [Database Console Alternatives](./guides/database-console-alternatives.md) - Rails console equivalents in NestJS
 - [API Key Encryption](./guides/encryption.md) - Using encrypted columns for sensitive data
 - [Claude API Key Setup](./guides/claude-api-key-setup.md) - Setting up Anthropic Claude API keys
+- **[Claude API Testing](./guides/claude-api-testing.md)** - ⭐ **NEW**: Testing Claude API with your credentials
 - [LLM GraphQL API](./guides/llm-graphql-api.md) - Managing LLM API keys via GraphQL
 - [Broker API Examples](./guides/broker-api-examples.md) - GraphQL queries for unified broker operations
 - [Alpaca Paper Trading Setup](./guides/alpaca-paper-trading-setup.md) - Free paper trading with Alpaca Markets
@@ -47,6 +50,17 @@ Setup guides, how-tos, and operational documentation.
 - [Alpaca GraphQL Historical Data](./guides/alpaca-graphql-historical-data.md) - GraphQL queries for historical market data and RSI calculation
 - [Alpaca Historical Complete](./guides/alpaca-historical-complete.md) - Implementation summary and next steps
 - [Alpaca Quick Reference](./guides/alpaca-quick-reference.md) - **⚡ Copy-paste queries and code snippets**
+- **[Alpaca Auth Error Quick Reference](./guides/alpaca-auth-error-quick-reference.md)** - ⭐ **NEW**: Pattern for handling expired credentials
+- **[Scanner Command Test Setup](./guides/scanner-command-test-setup.md)** - ⭐ **NEW**: Test data setup for Discord scanner command
+- **[Scanner Claude Testing Guide](./guides/scanner-claude-testing.md)** - ⭐ **NEW**: Testing Claude AI-powered scanner analysis
+
+### 💹 [MVP Features](./mvp/)
+Complete feature implementation documentation.
+
+- **[Discord Scanner Claude Integration](./mvp/discord-scanner-claude-integration.md)** - ⭐ **NEW**: Claude AI integration with rich embeds and interactive buttons
+- [Discord Scanner Command](./mvp/discord-scanner-command.md) - AI-powered technical analysis command
+- [Discord Bot MVP](./mvp/discord-bot-mvp.md) - White-label Discord bot setup guide
+- [Discord MVP Summary](./mvp/discord-mvp-summary.md) - Implementation summary and next steps
 
 ### 🗄️ [Database Migrations](./migrations/)
 Database migration guides and best practices.

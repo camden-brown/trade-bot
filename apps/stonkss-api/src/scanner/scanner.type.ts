@@ -1,4 +1,78 @@
-import { ObjectType, Field, Int } from '@nestjs/graphql';
+import { ObjectType, Field, Int, Float } from '@nestjs/graphql';
+
+@ObjectType()
+export class ScannerSymbolType {
+  @Field()
+  id!: string;
+
+  @Field()
+  scannerId!: string;
+
+  @Field()
+  symbol!: string;
+
+  @Field()
+  isActive!: boolean;
+
+  @Field()
+  addedAt!: Date;
+
+  @Field()
+  updatedAt!: Date;
+}
+
+@ObjectType()
+export class ScannerType {
+  @Field()
+  id!: string;
+
+  @Field()
+  userId!: string;
+
+  @Field()
+  strategyId!: string;
+
+  @Field()
+  name!: string;
+
+  @Field({ nullable: true })
+  description?: string;
+
+  @Field()
+  isActive!: boolean;
+
+  @Field()
+  cronExpression!: string;
+
+  @Field({ nullable: true })
+  brokerId?: string;
+
+  @Field(() => String, { nullable: true })
+  brokerProvider?: string;
+
+  @Field()
+  autoExecute!: boolean;
+
+  @Field(() => Float)
+  allocatedCash!: number;
+
+  @Field(() => String)
+  positionSizingMethod!: string;
+
+  @Field(() => Int)
+  maxPositionsCount!: number;
+
+  @Field(() => [ScannerSymbolType], {
+    description: 'Symbols being monitored by this scanner',
+  })
+  symbols?: ScannerSymbolType[];
+
+  @Field()
+  createdAt!: Date;
+
+  @Field()
+  updatedAt!: Date;
+}
 
 @ObjectType()
 export class ScannerExecutionResultType {

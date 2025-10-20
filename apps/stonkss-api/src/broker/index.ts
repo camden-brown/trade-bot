@@ -7,7 +7,6 @@
  * @module broker
  */
 
-export * from './enums/broker-provider.enum';
 export * from './interfaces/broker.interface';
 export * from './broker.type';
 export * from './broker-service.factory';

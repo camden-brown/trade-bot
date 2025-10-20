@@ -10,3 +10,4 @@ export * from './ping-command.handler';
 export * from './price-command.handler';
 export * from './help-command.handler';
 export * from './authorization-command.handler';
+export * from './scanner-command.handler';

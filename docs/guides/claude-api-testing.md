@@ -2,7 +2,7 @@
 
 ## Your API Key Details
 
-**API Key**: `YOUR_ANTHROPIC_API_KEY` (Get from https://console.anthropic.com/settings/keys)
+**API Key**: `YOUR_ANTHROPIC_API_KEY`
 
 **Model**: `claude-3-5-sonnet-20241022` (using latest stable model)
 

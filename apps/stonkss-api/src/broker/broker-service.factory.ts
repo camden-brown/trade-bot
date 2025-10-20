@@ -1,8 +1,8 @@
 import { Injectable, Logger, BadRequestException } from '@nestjs/common';
-import { BrokerProvider } from './enums/broker-provider.enum';
 import { IBrokerService } from './interfaces/broker.interface';
 import { SchwabBrokerAdapter } from './adapters/schwab-broker.adapter';
 import { AlpacaBrokerAdapter } from './adapters/alpaca-broker.adapter';
+import { BrokerProvider } from '../shared';
 
 /**
  * Factory service for routing broker requests to the appropriate provider.

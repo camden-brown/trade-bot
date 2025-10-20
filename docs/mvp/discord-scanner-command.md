@@ -171,8 +171,6 @@ export class DiscordEmbedFormatter {
 }
 ```
 
-````
-
 ### Data Flow
 
 1. **Command Reception**: Discord bot receives `!scanner` command
@@ -573,7 +571,6 @@ ownerId: string; // Discord user ID of bot owner
 authorizedUsers: string[]; // List of Discord user IDs with bot access
 }
 
-````
 
 #### Position Sizing Service
 

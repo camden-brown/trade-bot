@@ -5,6 +5,7 @@ import { UserApiKey } from '../users/entities/user-api-keys.entity';
 import { LLMService } from './llm.service';
 import { LLMProviderFactory } from './providers/llm-provider.factory';
 import { LLMResolver } from './llm.resolver';
+import { TradingAnalysisService } from './services/trading-analysis.service';
 
 /**
  * LLM Integration Module
@@ -21,6 +22,7 @@ import { LLMResolver } from './llm.resolver';
  * - API key validation
  * - Provider-agnostic interface
  * - GraphQL API for key management
+ * - AI-powered trading analysis
  *
  * @remarks
  * All API keys are stored encrypted in the database.
@@ -28,7 +30,7 @@ import { LLMResolver } from './llm.resolver';
  */
 @Module({
   imports: [TypeOrmModule.forFeature([UserApiKey]), HttpModule],
-  providers: [LLMService, LLMProviderFactory, LLMResolver],
-  exports: [LLMService],
+  providers: [LLMService, LLMProviderFactory, LLMResolver, TradingAnalysisService],
+  exports: [LLMService, TradingAnalysisService],
 })
 export class LLMModule {}

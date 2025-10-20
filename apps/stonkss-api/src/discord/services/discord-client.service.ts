@@ -12,6 +12,7 @@ import {
   AuthorizedCommandHandler,
   AuthorizeChannelCommandHandler,
   DeauthorizeChannelCommandHandler,
+  DiscordScannerCommandHandler,
 } from '../handlers';
 
 /**
@@ -35,6 +36,7 @@ export class DiscordClientService implements OnModuleInit {
     private readonly authorizedHandler: AuthorizedCommandHandler,
     private readonly authChannelHandler: AuthorizeChannelCommandHandler,
     private readonly deauthChannelHandler: DeauthorizeChannelCommandHandler,
+    private readonly scannerHandler: DiscordScannerCommandHandler,
   ) {}
 
   /**
@@ -166,6 +168,9 @@ export class DiscordClientService implements OnModuleInit {
         break;
       case 'help':
         await this.helpHandler.handle(args, message, userId);
+        break;
+      case 'scanner':
+        await this.scannerHandler.handle(args, message, userId);
         break;
       default:
         if (this.dmService.isDMOnlyCommand(command)) {

@@ -35,6 +35,42 @@ function prompt(question: string): Promise<string> {
 }
 
 /**
+ * Providers that require two API keys (dual-key authentication)
+ */
+const DUAL_KEY_PROVIDERS = [OAuthProvider.ALPACA];
+
+/**
+ * Check if a provider requires two API keys
+ */
+function isDualKeyProvider(provider: OAuthProvider): boolean {
+  return DUAL_KEY_PROVIDERS.includes(provider);
+}
+
+/**
+ * Get the display name for the primary key based on provider
+ */
+function getPrimaryKeyName(provider: OAuthProvider): string {
+  switch (provider) {
+    case OAuthProvider.ALPACA:
+      return 'API Key ID';
+    default:
+      return 'API Key';
+  }
+}
+
+/**
+ * Get the display name for the secondary key based on provider
+ */
+function getSecondaryKeyName(provider: OAuthProvider): string {
+  switch (provider) {
+    case OAuthProvider.ALPACA:
+      return 'API Secret';
+    default:
+      return 'Secondary API Key';
+  }
+}
+
+/**
  * Displays the main menu
  */
 function displayMenu(): void {
@@ -56,6 +92,7 @@ function displayProviders(): void {
   const providers = [
     OAuthProvider.OPENAI,
     OAuthProvider.ANTHROPIC,
+    OAuthProvider.ALPACA,
     OAuthProvider.GROK,
     OAuthProvider.GOOGLE,
     OAuthProvider.SCHWAB,
@@ -76,6 +113,7 @@ async function selectProvider(): Promise<OAuthProvider> {
   const providers = [
     OAuthProvider.OPENAI,
     OAuthProvider.ANTHROPIC,
+    OAuthProvider.ALPACA,
     OAuthProvider.GROK,
     OAuthProvider.GOOGLE,
     OAuthProvider.SCHWAB,
@@ -98,12 +136,6 @@ async function addApiKey(dataSource: DataSource): Promise<void> {
 
   const userId = await prompt('Enter User ID (UUID): ');
   const provider = await selectProvider();
-  const apiKey = await prompt('Enter API Key: ');
-
-  if (!userId || !provider || !apiKey) {
-    console.log('❌ All fields are required');
-    return;
-  }
 
   const repository = dataSource.getRepository(UserApiKey);
 
@@ -111,6 +143,69 @@ async function addApiKey(dataSource: DataSource): Promise<void> {
   const existing = await repository.findOne({
     where: { userId, provider },
   });
+
+  // Handle dual-key providers (Alpaca, AWS, etc.)
+  if (isDualKeyProvider(provider)) {
+    const primaryKeyName = getPrimaryKeyName(provider);
+    const secondaryKeyName = getSecondaryKeyName(provider);
+
+    const primaryKey = await prompt(`Enter ${primaryKeyName}: `);
+    const secondaryKey = await prompt(`Enter ${secondaryKeyName}: `);
+
+    if (!userId || !primaryKey || !secondaryKey) {
+      console.log('❌ All fields are required');
+      return;
+    }
+
+    if (existing) {
+      const overwrite = await prompt('API key already exists. Overwrite? (y/n): ');
+      if (overwrite.toLowerCase() !== 'y') {
+        console.log('❌ Cancelled');
+        return;
+      }
+
+      existing.apiKey = primaryKey;
+      existing.secondaryApiKey = secondaryKey;
+      existing.isValid = true;
+      existing.lastValidatedAt = new Date();
+      await repository.save(existing);
+      console.log('✅ API credentials updated successfully');
+    } else {
+      const userApiKey = repository.create({
+        userId,
+        provider,
+        apiKey: primaryKey,
+        secondaryApiKey: secondaryKey,
+        isValid: true,
+        lastValidatedAt: new Date(),
+      });
+
+      await repository.save(userApiKey);
+      console.log('✅ API credentials added successfully');
+    }
+
+    console.log(`\nProvider: ${provider}`);
+    console.log(`User ID: ${userId}`);
+
+    // Provider-specific display logic
+    if (provider === OAuthProvider.ALPACA) {
+      const isPaper = primaryKey.startsWith('PK');
+      console.log(`Account Type: ${isPaper ? 'Paper Trading' : 'Live Trading'}`);
+      console.log(`Key ID Prefix: ${primaryKey.substring(0, 2)}`);
+    } else {
+      console.log(`${primaryKeyName}: ${primaryKey.substring(0, 4)}...${primaryKey.slice(-4)}`);
+    }
+
+    return;
+  }
+
+  // Regular API key handling for single-key providers
+  const apiKey = await prompt('Enter API Key: ');
+
+  if (!userId || !provider || !apiKey) {
+    console.log('❌ All fields are required');
+    return;
+  }
 
   if (existing) {
     const overwrite = await prompt('API key already exists. Overwrite? (y/n): ');
@@ -174,14 +269,42 @@ async function listApiKeys(dataSource: DataSource): Promise<void> {
     console.log(`   Last Validated: ${key.lastValidatedAt || 'Never'}`);
     console.log(`   Created: ${key.createdAt}`);
 
-    // Show first/last 4 chars of decrypted key
-    try {
-      const decrypted = key.apiKey; // Auto-decrypted by transformer
-      const masked =
-        decrypted.length > 8 ? `${decrypted.slice(0, 4)}...${decrypted.slice(-4)}` : '****';
-      console.log(`   Key: ${masked}`);
-    } catch (error) {
-      console.log(`   Key: [Decryption Error]`);
+    // Handle dual-key providers
+    if (isDualKeyProvider(key.provider)) {
+      if (key.apiKey && key.secondaryApiKey) {
+        const primaryKeyName = getPrimaryKeyName(key.provider);
+        const secondaryKeyName = getSecondaryKeyName(key.provider);
+
+        // Provider-specific display
+        if (key.provider === OAuthProvider.ALPACA) {
+          const isPaper = key.apiKey.startsWith('PK');
+          console.log(`   Account Type: ${isPaper ? 'Paper Trading' : 'Live Trading'}`);
+          console.log(`   Key ID: ${key.apiKey.substring(0, 2)}...${key.apiKey.slice(-4)}`);
+          console.log(
+            `   Secret: ${key.secondaryApiKey.substring(0, 4)}...${key.secondaryApiKey.slice(-4)}`,
+          );
+        } else {
+          // Generic dual-key display
+          console.log(
+            `   ${primaryKeyName}: ${key.apiKey.substring(0, 4)}...${key.apiKey.slice(-4)}`,
+          );
+          console.log(
+            `   ${secondaryKeyName}: ${key.secondaryApiKey.substring(0, 4)}...${key.secondaryApiKey.slice(-4)}`,
+          );
+        }
+      } else {
+        console.log(`   Credentials: [Incomplete - missing primary or secondary key]`);
+      }
+    } else {
+      // Single-key providers
+      try {
+        const decrypted = key.apiKey; // Auto-decrypted by transformer
+        const masked =
+          decrypted.length > 8 ? `${decrypted.slice(0, 4)}...${decrypted.slice(-4)}` : '****';
+        console.log(`   Key: ${masked}`);
+      } catch (error) {
+        console.log(`   Key: [Decryption Error]`);
+      }
     }
     console.log('');
   });

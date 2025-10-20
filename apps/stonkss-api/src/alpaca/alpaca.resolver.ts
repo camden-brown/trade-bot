@@ -20,12 +20,7 @@ export class AlpacaResolver {
   async saveAlpacaCredentials(@Args('input') input: SaveAlpacaCredentialsInput): Promise<boolean> {
     this.logger.log(`Saving Alpaca credentials for user ${input.userId}`);
 
-    await this.credentialsService.saveCredentials(
-      input.userId,
-      input.apiKeyId,
-      input.apiSecret,
-      input.isPaper,
-    );
+    await this.credentialsService.saveCredentials(input.userId, input.apiKeyId, input.apiSecret);
 
     return true;
   }
