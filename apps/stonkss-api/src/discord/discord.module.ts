@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DiscordBot } from './entities/discord-bot.entity';
 import { DiscordBotAuthorizedUser } from './entities/discord-bot-authorized-user.entity';
 import { Scanner, ScannerSymbol } from '../scanner/entities';
+import { TradingStrategy } from '../strategy/entities/trading-strategy.entity';
 import { DiscordBotService } from './services/discord-bot.service';
 import { DiscordCommandService } from './services/discord-command.service';
 import { DiscordClientService } from './services/discord-client.service';
@@ -27,6 +28,9 @@ import {
   AuthorizeChannelCommandHandler,
   DeauthorizeChannelCommandHandler,
   DiscordScannerCommandHandler,
+  ResetScannerSymbolsCommandHandler,
+  ViewStrategyPromptCommandHandler,
+  SetStrategyPromptCommandHandler,
 } from './handlers';
 import { DiscordTradeInteractionHandler } from './handlers/discord-trade-interaction.handler';
 import { FinnhubModule } from '../finnhub/finnhub.module';
@@ -39,7 +43,13 @@ import { LLMModule } from '../llm/llm.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([DiscordBot, DiscordBotAuthorizedUser, Scanner, ScannerSymbol]),
+    TypeOrmModule.forFeature([
+      DiscordBot,
+      DiscordBotAuthorizedUser,
+      Scanner,
+      ScannerSymbol,
+      TradingStrategy,
+    ]),
     FinnhubModule,
     UsersModule,
     BrokerModule,
@@ -72,6 +82,9 @@ import { LLMModule } from '../llm/llm.module';
     AuthorizeChannelCommandHandler,
     DeauthorizeChannelCommandHandler,
     DiscordScannerCommandHandler,
+    ResetScannerSymbolsCommandHandler,
+    ViewStrategyPromptCommandHandler,
+    SetStrategyPromptCommandHandler,
     // Interaction Handlers
     DiscordTradeInteractionHandler,
   ],

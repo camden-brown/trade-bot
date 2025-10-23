@@ -11,3 +11,6 @@ export * from './price-command.handler';
 export * from './help-command.handler';
 export * from './authorization-command.handler';
 export * from './scanner-command.handler';
+export * from './reset-scanner-symbols-command.handler';
+export * from './view-strategy-prompt-command.handler';
+export * from './set-strategy-prompt-command.handler';

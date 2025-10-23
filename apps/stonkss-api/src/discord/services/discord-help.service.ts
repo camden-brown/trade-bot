@@ -81,7 +81,18 @@ export class DiscordHelpService {
 • \`!authchannel list\` - List authorized channels
 • \`!authchannel clear\` - Remove all channel restrictions
 • \`!deauthchannel\` - Remove current channel authorization
-• \`!deauthchannel <channel_id>\` - Remove specific channel authorization`;
+• \`!deauthchannel <channel_id>\` - Remove specific channel authorization
+
+**Scanner Management:**
+• \`!scanner <scanner-name>\` - Execute a trading scanner
+• \`!reset-scanner-symbols "<scanner-name>" <symbols...>\` - Replace scanner symbols
+  _Example: \`!reset-scanner-symbols "Oversold RSI Bounce" AAPL MSFT GOOGL\`_
+
+**Strategy Management:**
+• \`!view-strategy-prompt "<strategy-name>"\` - View AI prompt template for a strategy
+• \`!set-strategy-prompt "<strategy-name>" "<prompt-text>"\` - Set/update AI prompt template
+  _Example: \`!set-strategy-prompt "My Strategy" "Looking for oversold stocks..."\`_
+  _Use empty quotes to clear: \`!set-strategy-prompt "My Strategy" ""\`_`;
   }
 
   /**

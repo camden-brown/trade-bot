@@ -108,14 +108,6 @@ export class DiscordScannerCommandHandler extends BaseCommandHandler {
     }
   }
 
-  private async findUserByDiscordId(discordUserId: string): Promise<null> {
-    // For now, we'll use the userId passed to the handler (bot owner)
-    // In a full implementation, you'd need to map Discord users to system users
-    // This is a simplified approach for the MVP
-    this.logger.warn(`Discord user ${discordUserId} lookup not implemented - using bot owner`);
-    return null; // This will be handled in the calling code
-  }
-
   private async findUserScanner(userId: string, strategyName: string): Promise<Scanner | null> {
     return this.scannerRepo.findOne({
       where: {
@@ -150,10 +142,15 @@ export class DiscordScannerCommandHandler extends BaseCommandHandler {
         return result.value;
       } else {
         this.logger.error(`Analysis failed for ${symbol}:`, result.reason);
+        const errorPrice = 0;
         return {
           symbol,
-          recommendation: 'Analysis failed',
+          recommendation: 'BUY',
           confidence: 0,
+          entry: errorPrice,
+          stopLoss: errorPrice,
+          takeProfit: errorPrice,
+          reasoning: 'Analysis failed',
           technicalIndicators: {
             rsi: null,
             macd: null,
@@ -261,10 +258,10 @@ export class DiscordScannerCommandHandler extends BaseCommandHandler {
   ): Promise<{
     recommendation: string;
     confidence: number;
-    entry?: number;
-    stopLoss?: number;
-    takeProfit?: number;
-    reasoning?: string;
+    entry: number;
+    stopLoss: number;
+    takeProfit: number;
+    reasoning: string;
   }> {
     try {
       // Use Claude AI for analysis
@@ -290,210 +287,12 @@ export class DiscordScannerCommandHandler extends BaseCommandHandler {
         reasoning: analysis.reasoning,
       };
     } catch (error) {
-      this.logger.warn(
-        `Claude analysis failed for ${symbol}, falling back to mock: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      this.logger.error(
+        `Claude analysis failed for ${symbol}: ${error instanceof Error ? error.message : 'Unknown error'}`,
       );
 
-      // Fallback to mock recommendation if Claude fails
-      return this.generateMockRecommendation(technicalIndicators, currentPrice);
+      throw error;
     }
-  }
-
-  private generateMockRecommendation(
-    indicators: TechnicalAnalysisResult,
-    currentPrice: number,
-  ): {
-    recommendation: string;
-    confidence: number;
-    entry?: number;
-    stopLoss?: number;
-    takeProfit?: number;
-    reasoning?: string;
-  } {
-    try {
-      const rsi = indicators.rsi as { current: number } | undefined;
-      const macd = indicators.macd as
-        | {
-            macd: number;
-            signal: number;
-            histogram: number;
-          }
-        | undefined;
-      const movingAverages = indicators.movingAverages as
-        | {
-            sma20?: number;
-            sma50?: number;
-            sma200?: number;
-          }
-        | undefined;
-      const supportResistance = indicators.supportResistance as
-        | {
-            support: number[];
-            resistance: number[];
-          }
-        | undefined;
-
-      let recommendation = 'HOLD';
-      let confidence = 50;
-      let entry: number | undefined;
-      let stopLoss: number | undefined;
-      let takeProfit: number | undefined;
-      const reasons: string[] = [];
-
-      // RSI-based signals
-      if (rsi && typeof rsi.current === 'number') {
-        if (rsi.current < 30) {
-          recommendation = 'BUY';
-          confidence += 15;
-          reasons.push(`RSI oversold at ${rsi.current.toFixed(1)}`);
-
-          // Entry at current price (oversold condition)
-          entry = currentPrice;
-
-          // Stop loss 3% below entry
-          stopLoss = currentPrice * 0.97;
-
-          // Take profit at nearest resistance or 5% gain
-          if (supportResistance?.resistance && supportResistance.resistance.length > 0) {
-            const nearestResistance = supportResistance.resistance
-              .filter((r) => r > currentPrice)
-              .sort((a, b) => a - b)[0];
-            takeProfit = nearestResistance || currentPrice * 1.05;
-          } else {
-            takeProfit = currentPrice * 1.05;
-          }
-        } else if (rsi.current > 70) {
-          recommendation = 'SELL';
-          confidence += 15;
-          reasons.push(`RSI overbought at ${rsi.current.toFixed(1)}`);
-
-          // For sell signals, suggest exit at current price
-          entry = currentPrice;
-        } else if (rsi.current >= 40 && rsi.current <= 60) {
-          reasons.push(`RSI neutral at ${rsi.current.toFixed(1)}`);
-        }
-      }
-
-      // MACD-based signals
-      if (macd && typeof macd.histogram === 'number') {
-        if (macd.histogram > 0 && macd.macd > macd.signal) {
-          if (recommendation === 'HOLD') {
-            recommendation = 'BUY';
-            confidence = 60;
-          } else if (recommendation === 'BUY') {
-            confidence += 10;
-          }
-          reasons.push('MACD bullish crossover');
-        } else if (macd.histogram < 0 && macd.macd < macd.signal) {
-          if (recommendation === 'HOLD') {
-            recommendation = 'SELL';
-            confidence = 60;
-          } else if (recommendation === 'SELL') {
-            confidence += 10;
-          }
-          reasons.push('MACD bearish crossover');
-        }
-      }
-
-      // Moving Average trend analysis
-      if (movingAverages?.sma20 && movingAverages?.sma50) {
-        if (currentPrice > movingAverages.sma20 && movingAverages.sma20 > movingAverages.sma50) {
-          if (recommendation === 'BUY') {
-            confidence += 10;
-          }
-          reasons.push('Price above 20 & 50 SMA (uptrend)');
-        } else if (
-          currentPrice < movingAverages.sma20 &&
-          movingAverages.sma20 < movingAverages.sma50
-        ) {
-          if (recommendation === 'SELL') {
-            confidence += 10;
-          }
-          reasons.push('Price below 20 & 50 SMA (downtrend)');
-        }
-      }
-
-      // Support/Resistance levels for entry refinement
-      if (recommendation === 'BUY' && supportResistance?.support && !entry) {
-        const nearestSupport = supportResistance.support
-          .filter((s) => s <= currentPrice)
-          .sort((a, b) => b - a)[0];
-
-        if (nearestSupport && currentPrice - nearestSupport < currentPrice * 0.02) {
-          entry = currentPrice;
-          stopLoss = nearestSupport * 0.98;
-          reasons.push(`Near support at $${nearestSupport.toFixed(2)}`);
-          confidence += 5;
-        }
-      }
-
-      // Cap confidence at 95
-      confidence = Math.min(confidence, 95);
-
-      const reasoning = reasons.length > 0 ? reasons.join(' • ') : 'Neutral market conditions';
-
-      return {
-        recommendation,
-        confidence,
-        entry: entry ? parseFloat(entry.toFixed(2)) : undefined,
-        stopLoss: stopLoss ? parseFloat(stopLoss.toFixed(2)) : undefined,
-        takeProfit: takeProfit ? parseFloat(takeProfit.toFixed(2)) : undefined,
-        reasoning,
-      };
-    } catch (error) {
-      this.logger.error('Error generating mock recommendation:', error);
-      return {
-        recommendation: 'HOLD',
-        confidence: 25,
-        reasoning: 'Unable to analyze technical indicators',
-      };
-    }
-  }
-
-  private buildAnalysisPrompt(
-    symbol: string,
-    technicalIndicators: TechnicalAnalysisResult,
-    scanner: Scanner,
-  ): string {
-    return `
-Analyze ${symbol} for trading opportunities based on the following:
-
-Strategy: ${scanner.strategy?.name || 'Unknown'}
-Description: ${scanner.strategy?.description || 'No description'}
-
-Technical Indicators:
-${JSON.stringify(technicalIndicators, null, 2)}
-
-Provide a concise trading recommendation with:
-1. Action (BUY/SELL/HOLD)
-2. Confidence level (0-100)
-3. Key reasoning (2-3 bullet points)
-
-Format your response as:
-RECOMMENDATION: [BUY/SELL/HOLD]
-CONFIDENCE: [0-100]
-REASONING:
-- Point 1
-- Point 2
-- Point 3
-    `.trim();
-  }
-
-  private parseAiResponse(response: string): { recommendation: string; confidence: number } {
-    const lines = response.split('\n');
-    let recommendation = 'HOLD';
-    let confidence = 50;
-
-    for (const line of lines) {
-      if (line.startsWith('RECOMMENDATION:')) {
-        recommendation = line.replace('RECOMMENDATION:', '').trim();
-      } else if (line.startsWith('CONFIDENCE:')) {
-        const confidenceStr = line.replace('CONFIDENCE:', '').trim();
-        confidence = parseInt(confidenceStr, 10) || 50;
-      }
-    }
-
-    return { recommendation, confidence };
   }
 
   private async sendAnalysisResults(

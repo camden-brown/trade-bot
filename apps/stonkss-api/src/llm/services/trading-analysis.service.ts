@@ -22,9 +22,9 @@ interface StrategyInfo {
 export interface TradingRecommendation {
   recommendation: string;
   confidence: number;
-  entry?: number;
-  stopLoss?: number;
-  takeProfit?: number;
+  entry: number;
+  stopLoss: number;
+  takeProfit: number;
   reasoning: string;
 }
 
@@ -121,8 +121,8 @@ export class TradingAnalysisService {
     return `You are an expert trading analyst specializing in technical analysis. Your role is to:
 
 1. Analyze technical indicators (RSI, MACD, Moving Averages, Support/Resistance, Fibonacci levels)
-2. Provide clear BUY, SELL, or HOLD recommendations
-3. Suggest specific entry points, stop losses, and take profit targets
+2. Provide clear BUY or SELL recommendations (ALWAYS pick one - no HOLD)
+3. Suggest specific entry points, stop losses, and take profit targets for EVERY symbol
 4. Explain your reasoning in concise bullet points
 
 IMPORTANT FORMAT REQUIREMENTS:
@@ -130,23 +130,25 @@ IMPORTANT FORMAT REQUIREMENTS:
 - Use precise numerical values for prices
 - Confidence should be 0-100
 - Reasoning should be 2-4 concise bullet points
+- ALWAYS provide entry, stopLoss, and takeProfit values (never null)
 
 Response format:
 {
-  "recommendation": "BUY|SELL|HOLD",
+  "recommendation": "BUY|SELL",
   "confidence": <number 0-100>,
-  "entry": <number or null>,
-  "stopLoss": <number or null>,
-  "takeProfit": <number or null>,
+  "entry": <number>,
+  "stopLoss": <number>,
+  "takeProfit": <number>,
   "reasoning": "<bullet point 1> • <bullet point 2> • <bullet point 3>"
 }
 
 Trading Rules:
 - For BUY signals: entry ≈ current price, stop loss 2-5% below, take profit at resistance or 5-10% above
-- For SELL signals: suggest exit at current price
-- For HOLD signals: explain why no action is warranted
+- For SELL signals: entry at current price (short position), stop loss 2-5% above, take profit 5-10% below
+- ALWAYS provide specific price levels - never use null
 - Consider risk/reward ratios (prefer >1:2)
-- Combine multiple indicators for higher confidence`;
+- Combine multiple indicators for higher confidence
+- If uncertain, default to BUY with lower confidence and conservative targets`;
   }
 
   /**
@@ -185,12 +187,26 @@ Respond ONLY with the JSON format specified in the system prompt.`;
 
       const parsed = JSON.parse(jsonMatch[0]);
 
+      // Ensure we always have entry, stopLoss, and takeProfit
+      const recommendation = parsed.recommendation === 'SELL' ? 'SELL' : 'BUY';
+      const entry = parsed.entry ? parseFloat(parsed.entry) : currentPrice;
+      const stopLoss = parsed.stopLoss
+        ? parseFloat(parsed.stopLoss)
+        : recommendation === 'BUY'
+          ? currentPrice * 0.97
+          : currentPrice * 1.03;
+      const takeProfit = parsed.takeProfit
+        ? parseFloat(parsed.takeProfit)
+        : recommendation === 'BUY'
+          ? currentPrice * 1.05
+          : currentPrice * 0.95;
+
       return {
-        recommendation: parsed.recommendation || 'HOLD',
+        recommendation,
         confidence: Math.min(Math.max(parsed.confidence || 50, 0), 100),
-        entry: parsed.entry ? parseFloat(parsed.entry) : undefined,
-        stopLoss: parsed.stopLoss ? parseFloat(parsed.stopLoss) : undefined,
-        takeProfit: parsed.takeProfit ? parseFloat(parsed.takeProfit) : undefined,
+        entry,
+        stopLoss,
+        takeProfit,
         reasoning: parsed.reasoning || 'Analysis based on technical indicators',
       };
     } catch (error) {
@@ -208,20 +224,16 @@ Respond ONLY with the JSON format specified in the system prompt.`;
     response: string,
     currentPrice: number,
   ): TradingRecommendation {
-    const recommendation = response.toUpperCase().includes('BUY')
-      ? 'BUY'
-      : response.toUpperCase().includes('SELL')
-        ? 'SELL'
-        : 'HOLD';
+    const recommendation = response.toUpperCase().includes('SELL') ? 'SELL' : 'BUY';
 
     const reasoning = response.substring(0, 200).replace(/\n/g, ' ');
 
     return {
       recommendation,
       confidence: 50,
-      entry: recommendation === 'BUY' ? currentPrice : undefined,
-      stopLoss: recommendation === 'BUY' ? currentPrice * 0.97 : undefined,
-      takeProfit: recommendation === 'BUY' ? currentPrice * 1.05 : undefined,
+      entry: currentPrice,
+      stopLoss: recommendation === 'BUY' ? currentPrice * 0.97 : currentPrice * 1.03,
+      takeProfit: recommendation === 'BUY' ? currentPrice * 1.05 : currentPrice * 0.95,
       reasoning,
     };
   }

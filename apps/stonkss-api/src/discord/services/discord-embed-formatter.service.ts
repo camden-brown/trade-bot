@@ -5,10 +5,10 @@ export interface ScannerAnalysisResult {
   symbol: string;
   recommendation: string;
   confidence: number;
-  entry?: number;
-  stopLoss?: number;
-  takeProfit?: number;
-  reasoning?: string;
+  entry: number;
+  stopLoss: number;
+  takeProfit: number;
+  reasoning: string;
   currentPrice?: number;
   error?: string;
 }
@@ -40,7 +40,6 @@ export class DiscordEmbedFormatterService {
   ): { embeds: APIEmbed[]; components?: ActionRowBuilder<ButtonBuilder>[] } {
     const buySignals = results.filter((r) => r.recommendation.includes('BUY'));
     const sellSignals = results.filter((r) => r.recommendation.includes('SELL'));
-    const holdSignals = results.filter((r) => r.recommendation.includes('HOLD'));
     const errors = results.filter((r) => r.error);
 
     const embed = new EmbedBuilder()
@@ -60,7 +59,7 @@ export class DiscordEmbedFormatterService {
     // Summary field
     embed.addFields({
       name: '📈 Summary',
-      value: this.createSummary(buySignals, sellSignals, holdSignals, errors),
+      value: this.createSummary(buySignals, sellSignals, errors),
       inline: false,
     });
 
@@ -74,26 +73,6 @@ export class DiscordEmbedFormatterService {
       this.addTradeSignalFields(embed, sellSignals, '📉 SELL Signals', '🔴');
     }
 
-    // Hold signals (condensed)
-    if (holdSignals.length > 0 && holdSignals.length <= 10) {
-      const holdValue = holdSignals
-        .map((r) => `${r.symbol} (${r.confidence}% confidence)`)
-        .join(', ')
-        .substring(0, this.MAX_FIELD_LENGTH);
-
-      embed.addFields({
-        name: '⏸️ HOLD Signals - No clear trend detected',
-        value: holdValue || 'None',
-        inline: false,
-      });
-    } else if (holdSignals.length > 10) {
-      embed.addFields({
-        name: '⏸️ HOLD Signals - No clear trend detected',
-        value: `${holdSignals.length} symbols in neutral territory. No action recommended at this time.`,
-        inline: false,
-      });
-    }
-
     // Errors
     if (errors.length > 0) {
       embed.addFields({
@@ -104,7 +83,7 @@ export class DiscordEmbedFormatterService {
     }
 
     embed.setFooter({
-      text: `Analyzed ${results.length} symbols | BUY/SELL = Action recommended | HOLD = No clear trend | Not financial advice`,
+      text: `Analyzed ${results.length} symbols | Every symbol has entry/exit recommendations | Not financial advice`,
     });
 
     return {
@@ -332,7 +311,6 @@ export class DiscordEmbedFormatterService {
   private createSummary(
     buySignals: ScannerAnalysisResult[],
     sellSignals: ScannerAnalysisResult[],
-    holdSignals: ScannerAnalysisResult[],
     errors: ScannerAnalysisResult[],
   ): string {
     const parts: string[] = [];
@@ -342,9 +320,6 @@ export class DiscordEmbedFormatterService {
     }
     if (sellSignals.length > 0) {
       parts.push(`🔴 **${sellSignals.length}** SELL`);
-    }
-    if (holdSignals.length > 0) {
-      parts.push(`⚪ **${holdSignals.length}** HOLD`);
     }
     if (errors.length > 0) {
       parts.push(`⚠️ **${errors.length}** Errors`);
@@ -379,7 +354,7 @@ export class DiscordEmbedFormatterService {
   private getSignalColor(recommendation: string): number {
     if (recommendation.includes('BUY')) return 0x00ff00;
     if (recommendation.includes('SELL')) return 0xff0000;
-    return 0xffaa00;
+    return 0x00ff00; // Default to green (BUY)
   }
 
   /**
@@ -388,7 +363,7 @@ export class DiscordEmbedFormatterService {
   private getSignalEmoji(recommendation: string): string {
     if (recommendation.includes('BUY')) return '📈';
     if (recommendation.includes('SELL')) return '📉';
-    return '⏸️';
+    return '📈'; // Default to BUY emoji
   }
 
   /**

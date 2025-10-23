@@ -13,6 +13,9 @@ import {
   AuthorizeChannelCommandHandler,
   DeauthorizeChannelCommandHandler,
   DiscordScannerCommandHandler,
+  ResetScannerSymbolsCommandHandler,
+  ViewStrategyPromptCommandHandler,
+  SetStrategyPromptCommandHandler,
 } from '../handlers';
 
 /**
@@ -37,6 +40,9 @@ export class DiscordClientService implements OnModuleInit {
     private readonly authChannelHandler: AuthorizeChannelCommandHandler,
     private readonly deauthChannelHandler: DeauthorizeChannelCommandHandler,
     private readonly scannerHandler: DiscordScannerCommandHandler,
+    private readonly resetScannerSymbolsHandler: ResetScannerSymbolsCommandHandler,
+    private readonly viewStrategyPromptHandler: ViewStrategyPromptCommandHandler,
+    private readonly setStrategyPromptHandler: SetStrategyPromptCommandHandler,
   ) {}
 
   /**
@@ -171,6 +177,15 @@ export class DiscordClientService implements OnModuleInit {
         break;
       case 'scanner':
         await this.scannerHandler.handle(args, message, userId);
+        break;
+      case 'reset-scanner-symbols':
+        await this.resetScannerSymbolsHandler.handle(args, message, userId);
+        break;
+      case 'view-strategy-prompt':
+        await this.viewStrategyPromptHandler.handle(args, message, userId);
+        break;
+      case 'set-strategy-prompt':
+        await this.setStrategyPromptHandler.handle(args, message, userId);
         break;
       default:
         if (this.dmService.isDMOnlyCommand(command)) {
