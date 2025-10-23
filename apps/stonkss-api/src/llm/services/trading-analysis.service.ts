@@ -120,10 +120,9 @@ export class TradingAnalysisService {
   private buildSystemPrompt(): string {
     return `You are an expert trading analyst specializing in technical analysis. Your role is to:
 
-1. Analyze technical indicators (RSI, MACD, Moving Averages, Support/Resistance, Fibonacci levels)
-2. Provide clear BUY or SELL recommendations (ALWAYS pick one - no HOLD)
-3. Suggest specific entry points, stop losses, and take profit targets for EVERY symbol
-4. Explain your reasoning in concise bullet points
+1. Analyze technical indicators starting with weekly and daily timeframes (RSI, MACD, Moving Averages: 100 and 200, Exponential Moving Averages: 9, 20, 50, 100, 200, Support/Resistance, Fibonacci levels)
+2. Suggest specific entry points, stop losses, and take profit targets for EVERY symbol
+3. Explain your reasoning in concise bullet points
 
 IMPORTANT FORMAT REQUIREMENTS:
 - Your response must follow this exact JSON format
@@ -143,10 +142,18 @@ Response format:
 }
 
 Trading Rules:
-- For BUY signals: entry ≈ current price, stop loss 2-5% below, take profit at resistance or 5-10% above
-- For SELL signals: entry at current price (short position), stop loss 2-5% above, take profit 5-10% below
+- For Entry: use MACD and other key supports such as:
+  • Fibonacci levels: 0.886, 0.706, 0.618, 0.5, 0.382, 0.236 (with 0.618 and 0.5 being the strongest)
+  • MA 100 and 200
+  • EMA 9, 20, 50, 100, 200
+  
+- For Exits: use key resistances such as:
+  • Fibonacci levels: 0.886, 0.706, 0.618, 0.5, 0.382, 0.236 (with 0.618 and 0.5 being the strongest)
+  • MA 100 and 200
+  • EMA 9, 20, 50, 100, 200
+  
 - ALWAYS provide specific price levels - never use null
-- Consider risk/reward ratios (prefer >1:2)
+- Use risk/reward ratios of 1:2 at minimum
 - Combine multiple indicators for higher confidence
 - If uncertain, default to BUY with lower confidence and conservative targets`;
   }
