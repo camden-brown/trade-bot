@@ -10,6 +10,9 @@ import {
 } from './scanner.type';
 import { CreateScannerInput } from './dto/create-scanner.input';
 import { ExecuteScannerInput } from './dto/execute-scanner.input';
+import { AddSymbolsInput } from './dto/add-symbols.input';
+import { TradingStrategyService } from '../strategy/services/trading-strategy.service';
+import { TradingStrategyType } from '../strategy/strategy.type';
 
 @Resolver(() => ScannerType)
 export class ScannerResolver {
@@ -18,6 +21,7 @@ export class ScannerResolver {
   constructor(
     private scannerService: ScannerService,
     private scannerOrchestratorService: ScannerOrchestratorService,
+    private tradingStrategyService: TradingStrategyService,
   ) {}
 
   @Mutation(() => ScannerType, {
@@ -48,12 +52,44 @@ export class ScannerResolver {
     return fullScanner.symbols || [];
   }
 
+  @ResolveField(() => TradingStrategyType, { nullable: true })
+  async strategy(@Parent() scanner: ScannerType): Promise<TradingStrategyType | null> {
+    return this.tradingStrategyService.findOne(scanner.strategyId);
+  }
+
   @Mutation(() => Boolean, {
     description: 'Delete a scanner',
   })
   async deleteScanner(@Args('id') id: string): Promise<boolean> {
     this.logger.log(`Deleting scanner: ${id}`);
     return this.scannerService.remove(id);
+  }
+
+  @Mutation(() => ScannerType, {
+    description: 'Add symbols to an existing scanner',
+  })
+  async addSymbolsToScanner(@Args('input') input: AddSymbolsInput): Promise<ScannerType> {
+    this.logger.log(`Adding symbols to scanner: ${input.scannerId}`);
+    return this.scannerService.addSymbols(input.scannerId, input.symbols);
+  }
+
+  @Mutation(() => ScannerType, {
+    description: 'Remove a symbol from a scanner',
+  })
+  async removeSymbolFromScanner(
+    @Args('scannerId') scannerId: string,
+    @Args('symbol') symbol: string,
+  ): Promise<ScannerType> {
+    this.logger.log(`Removing symbol ${symbol} from scanner: ${scannerId}`);
+    return this.scannerService.removeSymbol(scannerId, symbol);
+  }
+
+  @Mutation(() => ScannerType, {
+    description: 'Remove all symbols from a scanner',
+  })
+  async removeAllSymbolsFromScanner(@Args('scannerId') scannerId: string): Promise<ScannerType> {
+    this.logger.log(`Removing all symbols from scanner: ${scannerId}`);
+    return this.scannerService.removeAllSymbols(scannerId);
   }
 
   @Mutation(() => ExecuteScannerResponseType, {

@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Redirect } from '@nestjs/common';
 
 import { AppService } from './app.service';
 
@@ -9,5 +9,11 @@ export class AppController {
   @Get()
   getData() {
     return this.appService.getData();
+  }
+
+  @Get('graphql')
+  @Redirect('/sandbox.html', 302)
+  redirectToSandbox() {
+    return;
   }
 }

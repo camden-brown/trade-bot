@@ -1,4 +1,5 @@
 import { ObjectType, Field, Int, Float } from '@nestjs/graphql';
+import { TradingStrategyType } from '../strategy/strategy.type';
 
 @ObjectType()
 export class ScannerSymbolType {
@@ -66,6 +67,12 @@ export class ScannerType {
     description: 'Symbols being monitored by this scanner',
   })
   symbols?: ScannerSymbolType[];
+
+  @Field(() => TradingStrategyType, {
+    description: 'Trading strategy used by this scanner',
+    nullable: true,
+  })
+  strategy?: TradingStrategyType;
 
   @Field()
   createdAt!: Date;

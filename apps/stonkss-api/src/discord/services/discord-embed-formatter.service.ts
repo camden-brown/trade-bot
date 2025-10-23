@@ -77,19 +77,19 @@ export class DiscordEmbedFormatterService {
     // Hold signals (condensed)
     if (holdSignals.length > 0 && holdSignals.length <= 10) {
       const holdValue = holdSignals
-        .map((r) => `${r.symbol} (${r.confidence}%)`)
+        .map((r) => `${r.symbol} (${r.confidence}% confidence)`)
         .join(', ')
         .substring(0, this.MAX_FIELD_LENGTH);
 
       embed.addFields({
-        name: '⏸️ HOLD Signals',
+        name: '⏸️ HOLD Signals - No clear trend detected',
         value: holdValue || 'None',
         inline: false,
       });
     } else if (holdSignals.length > 10) {
       embed.addFields({
-        name: '⏸️ HOLD Signals',
-        value: `${holdSignals.length} symbols in neutral territory`,
+        name: '⏸️ HOLD Signals - No clear trend detected',
+        value: `${holdSignals.length} symbols in neutral territory. No action recommended at this time.`,
         inline: false,
       });
     }
@@ -104,7 +104,7 @@ export class DiscordEmbedFormatterService {
     }
 
     embed.setFooter({
-      text: `Analyzed ${results.length} symbols | Not financial advice`,
+      text: `Analyzed ${results.length} symbols | BUY/SELL = Action recommended | HOLD = No clear trend | Not financial advice`,
     });
 
     return {

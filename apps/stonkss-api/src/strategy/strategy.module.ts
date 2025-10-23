@@ -13,6 +13,7 @@ import {
   ExitConditionEvaluator,
 } from './services';
 import { TechnicalAnalysisModule } from './technical-analysis';
+import { TradingStrategyResolver } from './strategy.resolver';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { TechnicalAnalysisModule } from './technical-analysis';
     EvaluationResultFactory,
     EntryConditionEvaluator,
     ExitConditionEvaluator,
+    TradingStrategyResolver,
   ],
   exports: [
     StrategyConditionEvaluationService,

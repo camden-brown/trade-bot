@@ -53,6 +53,7 @@ Setup guides, how-tos, and operational documentation.
 - **[Alpaca Auth Error Quick Reference](./guides/alpaca-auth-error-quick-reference.md)** - ⭐ **NEW**: Pattern for handling expired credentials
 - **[Scanner Command Test Setup](./guides/scanner-command-test-setup.md)** - ⭐ **NEW**: Test data setup for Discord scanner command
 - **[Scanner Claude Testing Guide](./guides/scanner-claude-testing.md)** - ⭐ **NEW**: Testing Claude AI-powered scanner analysis
+- **[Scanner Symbol Management](./guides/scanner-symbol-management.md)** - ⭐ **NEW**: Adding and removing symbols from scanners via GraphQL
 
 ### 💹 [MVP Features](./mvp/)
 Complete feature implementation documentation.

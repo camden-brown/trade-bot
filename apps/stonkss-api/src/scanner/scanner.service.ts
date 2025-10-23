@@ -82,4 +82,56 @@ export class ScannerService {
     const result = await this.scannerRepository.delete(id);
     return (result.affected ?? 0) > 0;
   }
+
+  async addSymbols(scannerId: string, symbols: string[]): Promise<Scanner> {
+    this.logger.log(`Adding ${symbols.length} symbols to scanner ${scannerId}`);
+
+    const scanner = await this.findOne(scannerId);
+    const existingSymbols = scanner.symbols?.map((s) => s.symbol.toUpperCase()) || [];
+    const newSymbols = symbols
+      .map((s) => s.toUpperCase())
+      .filter((s) => !existingSymbols.includes(s));
+
+    if (newSymbols.length === 0) {
+      this.logger.log(`All symbols already exist in scanner ${scannerId}`);
+      return scanner;
+    }
+
+    const scannerSymbols = newSymbols.map((symbol) =>
+      this.scannerSymbolRepository.create({
+        scannerId,
+        symbol,
+        isActive: true,
+      }),
+    );
+
+    await this.scannerSymbolRepository.save(scannerSymbols);
+    this.logger.log(`Added ${newSymbols.length} new symbols to scanner ${scannerId}`);
+
+    return this.findOne(scannerId);
+  }
+
+  async removeSymbol(scannerId: string, symbol: string): Promise<Scanner> {
+    this.logger.log(`Removing symbol ${symbol} from scanner ${scannerId}`);
+
+    await this.findOne(scannerId);
+
+    await this.scannerSymbolRepository.delete({
+      scannerId,
+      symbol: symbol.toUpperCase(),
+    });
+
+    this.logger.log(`Removed symbol ${symbol} from scanner ${scannerId}`);
+
+    return this.findOne(scannerId);
+  }
+
+  async removeAllSymbols(scannerId: string): Promise<Scanner> {
+    this.logger.log(`Removing all symbols from scanner ${scannerId}`);
+    await this.scannerSymbolRepository.delete({ scannerId });
+
+    this.logger.log(`Removed all symbols from scanner ${scannerId}`);
+
+    return this.findOne(scannerId);
+  }
 }

@@ -121,6 +121,24 @@ type BrokerPositionType {
   provider: BrokerProvider!
 }
 
+type TradingStrategyType {
+  id: ID!
+  ownerId: String!
+  name: String!
+  description: String
+  isActive: Boolean!
+  stopLossPercentage: Float
+  takeProfitPercentage: Float
+  trailingStopEnabled: Boolean!
+  trailingStopPercentage: Float
+  minDailyVolume: Int
+  minStockPrice: Float
+  maxStockPrice: Float
+  aiPromptTemplate: String
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
 type ScannerSymbolType {
   id: String!
   scannerId: String!
@@ -147,6 +165,9 @@ type ScannerType {
 
   """Symbols being monitored by this scanner"""
   symbols: [ScannerSymbolType!]!
+
+  """Trading strategy used by this scanner"""
+  strategy: TradingStrategyType
   createdAt: DateTime!
   updatedAt: DateTime!
 }
@@ -193,24 +214,6 @@ type GetScheduleResponseType {
   success: Boolean!
   nextHours: Int!
   scanners: [ScannerSchedulePreviewType!]!
-}
-
-type TradingStrategyType {
-  id: ID!
-  ownerId: String!
-  name: String!
-  description: String
-  isActive: Boolean!
-  stopLossPercentage: Float
-  takeProfitPercentage: Float
-  trailingStopEnabled: Boolean!
-  trailingStopPercentage: Float
-  minDailyVolume: Int
-  minStockPrice: Float
-  maxStockPrice: Float
-  aiPromptTemplate: String
-  createdAt: DateTime!
-  updatedAt: DateTime!
 }
 
 type UserType {
@@ -346,6 +349,12 @@ type Query {
   """Get preview of upcoming scanner executions for the next N hours"""
   scannerSchedule(hours: Int = 24): GetScheduleResponseType!
 
+  """Get all trading strategies"""
+  strategies: [TradingStrategyType!]!
+
+  """Get a specific trading strategy by ID"""
+  strategy(id: String!): TradingStrategyType
+
   """Get list of all supported LLM providers"""
   supportedLLMProviders: [String!]!
 
@@ -394,6 +403,15 @@ type Mutation {
 
   """Delete a scanner"""
   deleteScanner(id: String!): Boolean!
+
+  """Add symbols to an existing scanner"""
+  addSymbolsToScanner(input: AddSymbolsInput!): ScannerType!
+
+  """Remove a symbol from a scanner"""
+  removeSymbolFromScanner(scannerId: String!, symbol: String!): ScannerType!
+
+  """Remove all symbols from a scanner"""
+  removeAllSymbolsFromScanner(scannerId: String!): ScannerType!
 
   """
   Manually trigger scanner execution for all scheduled scanners at current time
@@ -459,6 +477,14 @@ input CreateScannerInput {
   allocatedCash: Float! = 10000
   positionSizingMethod: String! = "EQUAL_WEIGHT"
   maxPositionsCount: Int! = 10
+}
+
+input AddSymbolsInput {
+  """Scanner ID"""
+  scannerId: String!
+
+  """Array of stock symbols to add (e.g., ["AAPL", "GOOGL"])"""
+  symbols: [String!]!
 }
 
 input ExecuteScannerInput {
